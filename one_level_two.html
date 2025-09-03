@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocket Assembly Puzzle</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Bebas+Neue&family=Luckiest+Guy&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0c1445 0%, #1a237e 50%, #3f51b5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Luckiest Guy', cursive;
+            font-size: 5rem;
+            margin-bottom: 10px;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.6);
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #00e5ff;
+        }
+
+        .score-display {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .description-box {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            text-align: center;
+            border: 2px solid #ffd700;
+            font-weight: 600;
+        }
+
+        .rocket-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            color: #ffd700;
+            position: relative;
+        }
+
+        .rocket-name::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            color: transparent;
+            background: linear-gradient(45deg, #ffc107, #ffeb3b, #ffecb3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: blur(5px);
+            animation: glow-text 5s infinite linear;
+            z-index: -1;
+            opacity: 0.8;
+        }
+        
+        @keyframes glow-text {
+            0% { filter: blur(3px) brightness(1.2); }
+            50% { filter: blur(8px) brightness(1.5); }
+            100% { filter: blur(3px) brightness(1.2); }
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .rocket-parts, .rocket-outline, .coloring-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border: 2px solid #ffd700;
+        }
+        
+        .rocket-parts {
+            flex: 1;
+            min-width: 280px;
+            text-align: left;
+        }
+        
+        .rocket-outline {
+            flex: 2;
+            min-width: 450px;
+            position: relative;
+        }
+
+        .part-item {
+            display: block;
+            background: #e0e0e0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            cursor: grab;
+            font-size: 1.1rem;
+            color: #333;
+            transition: transform 0.2s, background-color 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .part-item:hover {
+            background-color: #d0d0d0;
+        }
+
+        .part-item.is-dragging {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+        
+        .part-feedback {
+            color: #28a745;
+            font-size: 1.4rem;
+            font-weight: 700;
+            height: 25px;
+            margin-bottom: 5px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .clue-display {
+            font-size: 1rem;
+            color: #ff9f80;
+            font-weight: 600;
+            height: 25px;
+            text-align: center;
+        }
+
+        .canvas-container {
+            border: 3px solid #333;
+            border-radius: 15px;
+            background: #000;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        #rocketCanvas {
+            cursor: pointer;
+        }
+
+        .coloring-panel {
+            flex: 1;
+            min-width: 280px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        h3 {
+            color: #81d4fa;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .color-btn {
+            width: 55px;
+            height: 55px;
+            border: 3px solid #333;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-btn.active {
+            transform: scale(1.25);
+            box-shadow: 0 0 0 5px #ffd700, 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .controls {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            transform: skewX(-20deg);
+        }
+        
+        .control-btn:hover::before {
+            left: 100%;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .success-message {
+            margin-top: 25px;
+            font-size: 1.6rem;
+            color: #28a745;
+            font-weight: 700;
+            display: none;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .end-game-btn {
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 20px auto;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: block;
+            text-transform: uppercase;
+        }
+
+        .end-game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 992px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            .rocket-parts, .rocket-outline, .coloring-panel {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <h1>🚀 Rocket Assembly Puzzle</h1>
+        
+        <div class="score-display">
+            Rockets Completed: <span id="rocketsCompleted">0</span> | 
+            Total Score: <span id="totalScore">0</span>
+        </div>
+
+        <div class="description-box" id="rocketDescription">
+            Drag the rocket parts to build your rocket!
+        </div>
+
+        <div class="game-area">
+            <div class="rocket-parts">
+                <h3>Rocket Parts</h3>
+                <div class="part-feedback" id="partFeedback"></div>
+                <div class="clue-display" id="clueDisplay"></div>
+                <div id="partsContainer">
+                    <div class="part-item" id="noseCone" draggable="true">Nose Cone</div>
+                    <div class="part-item" id="body" draggable="true">Body</div>
+                    <div class="part-item" id="fins" draggable="true">Fins</div>
+                    <div class="part-item" id="engine" draggable="true">Engine</div>
+                    <div class="part-item" id="window" draggable="true">Window</div>
+                </div>
+            </div>
+
+            <div class="rocket-outline">
+                <h3>Rocket Blueprint</h3>
+                <div class="canvas-container">
+                    <canvas id="rocketCanvas" width="500" height="400"></canvas>
+                </div>
+            </div>
+
+            <div class="coloring-panel" id="coloringPanel">
+                <h3>🎨 Time to Color!</h3>
+                <div class="color-palette" id="colorPalette"></div>
+                <div class="controls">
+                    <button class="control-btn" onclick="nextRocket()">🚀 Next Rocket</button>
+                </div>
+            </div>
+        </div>
+        <div class="success-message" id="successMessage">
+            Well done! Your rocket is ready to fly! ✨
+        </div>
+        
+        <button class="end-game-btn" onclick="endGame()">End Game and Submit Score</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('rocketCanvas');
+        const ctx = canvas.getContext('2d');
+        const partsContainer = document.getElementById('partsContainer');
+        const coloringPanel = document.getElementById('coloringPanel');
+        const successMessage = document.getElementById('successMessage');
+        const rocketDescription = document.getElementById('rocketDescription');
+        const partFeedback = document.getElementById('partFeedback');
+        const clueDisplay = document.getElementById('clueDisplay');
+
+        let rocketsCompleted = 0;
+        let totalScore = 0;
+        let isAssembled = false;
+        let activePart = null;
+        let currentColor = '#ff6b6b';
+        let partsPlaced = {};
+        let incorrectTries = {};
+        let currentRocketIndex = 0;
+        let animationFrameId = null;
+
+        const historicalRockets = [
+            {
+                name: 'V-2 Rocket',
+                year: '1944',
+                info: 'The V-2 was the first human-made object to travel into space! It was an early step towards exploring the stars.',
+                parts: {
+                    noseCone: { path: [ [250, 50], [200, 150], [300, 150] ], color: '#fff', closed: true, clue: 'This part goes at the very top.' },
+                    body: { path: [ [200, 150], [200, 300], [300, 300], [300, 150] ], color: '#fff', closed: true, clue: 'This is the largest part, it sits just below the cone.' },
+                    fins: { path: [ [200, 300], [150, 350], [200, 350], [300, 300], [350, 350], [300, 350] ], color: '#fff', closed: true, clue: 'These are located at the bottom of the body to provide stability.' },
+                    engine: { path: [ [220, 300], [280, 300], [280, 350], [220, 350] ], color: '#fff', closed: true, clue: 'This part provides thrust and goes at the very bottom.' },
+                    window: null
+                }
+            },
+            {
+                name: 'Sputnik Rocket',
+                year: '1957',
+                info: 'The Sputnik rocket launched the first satellite, Sputnik 1, into orbit! This was the start of the Space Age.',
+                parts: {
+                    noseCone: { path: [ [250, 50], [200, 300], [300, 300] ], color: '#fff', closed: true, clue: 'This long cone is the top section.' },
+                    body: { path: [ [200, 300], [200, 350], [300, 350], [300, 300] ], color: '#fff', closed: true, clue: 'This is the main cylindrical section, it sits below the cone.' },
+                    fins: { path: [ [200, 300], [150, 350], [200, 350], [300, 300], [350, 350], [300, 350] ], color: '#fff', closed: true, clue: 'These are the wings that provide stability, they go at the bottom.' },
+                    engine: { path: [ [220, 350], [280, 350], [280, 400], [220, 400] ], color: '#fff', closed: true, clue: 'This is the very last part at the bottom, where the flames come out!' },
+                    window: { path: [ [250, 150], [250, 200] ], color: '#fff', closed: false, clue: 'This line is on the nose cone, a sign of a special camera.' }
+                }
+            },
+            {
+                name: 'Saturn V Rocket',
+                year: '1967',
+                info: 'The massive Saturn V rocket took astronauts all the way to the Moon! It is the tallest and most powerful rocket ever flown.',
+                parts: {
+                    noseCone: { path: [ [250, 20], [230, 120], [270, 120] ], color: '#fff', closed: true, clue: 'This small cone goes at the very top of the rocket.' },
+                    body: { path: [ [230, 120], [200, 250], [300, 250], [270, 120] ], color: '#fff', closed: true, clue: 'This large body section sits just below the nose cone.' },
+                    fins: { path: [ [200, 250], [150, 350], [200, 350], [300, 250], [350, 350], [300, 350] ], color: '#fff', closed: true, clue: 'These fins are attached to the widest part of the rocket near the bottom.' },
+                    engine: { path: [ [220, 350], [280, 350], [280, 400], [220, 400] ], color: '#fff', closed: true, clue: 'The engine is the final piece at the very base of the rocket.' },
+                    window: { path: [ [250, 150], [250, 190] ], color: '#fff', closed: false, clue: 'This is a small line on the main body of the rocket.' }
+                }
+            }
+        ];
+
+        const colors = [
+            '#ff6b6b', '#ffb347', '#4ecdc4', '#a05195', '#ff9f80', '#5b8c85', '#b3e5fc', '#ffd700', '#f783ac'
+        ];
+
+        function createBackgroundStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 8 + 4) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function createPath(partInfo) {
+            const path = new Path2D();
+            const coords = partInfo.path;
+            path.moveTo(coords[0][0], coords[0][1]);
+            for (let i = 1; i < coords.length; i++) {
+                path.lineTo(coords[i][0], coords[i][1]);
+            }
+            if (partInfo.closed) {
+                path.closePath();
+            }
+            return path;
+        }
+
+        function drawRocket() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const rocket = historicalRockets[currentRocketIndex];
+            
+            for (const part in rocket.parts) {
+                const partInfo = rocket.parts[part];
+                if (!partInfo || !partInfo.path) continue;
+                
+                const path = createPath(partInfo);
+                
+                if (partsPlaced[part] || isAssembled) {
+                    ctx.fillStyle = partInfo.color;
+                    ctx.fill(path);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.stroke(path);
+                } else {
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.lineWidth = 3;
+                    ctx.stroke(path);
+                    ctx.setLineDash([]);
+                }
+            }
+        }
+
+        function setupDragAndDrop() {
+            document.querySelectorAll('.part-item').forEach(part => {
+                part.addEventListener('dragstart', (e) => {
+                    activePart = e.target.id;
+                    e.target.classList.add('is-dragging');
+                });
+                part.addEventListener('dragend', (e) => {
+                    e.target.classList.remove('is-dragging');
+                });
+            });
+
+            canvas.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+
+            canvas.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (isAssembled || !activePart || partsPlaced[activePart]) return;
+
+                const dropPosition = {
+                    x: e.clientX - canvas.getBoundingClientRect().left,
+                    y: e.clientY - canvas.getBoundingClientRect().top
+                };
+
+                const partInfo = historicalRockets[currentRocketIndex].parts[activePart];
+                if (!partInfo || !partInfo.path) {
+                    partFeedback.textContent = 'That part doesn\'t belong here!';
+                    return;
+                }
+
+                const path = createPath(partInfo);
+
+                if (ctx.isPointInPath(path, dropPosition.x, dropPosition.y)) {
+                    partsPlaced[activePart] = true;
+                    document.getElementById(activePart).style.display = 'none';
+                    partFeedback.textContent = 'Correct!';
+                    clueDisplay.textContent = '';
+                    drawRocket();
+                    checkCompletion();
+                } else {
+                    partFeedback.textContent = 'Try again!';
+                    incorrectTries[activePart] = (incorrectTries[activePart] || 0) + 1;
+                    
+                    if (incorrectTries[activePart] === 3) {
+                        clueDisplay.textContent = `Hint: ${partInfo.clue}`;
+                    } else if (incorrectTries[activePart] >= 5) {
+                        clueDisplay.textContent = 'Flashing the correct spot!';
+                        revealAnswer(activePart);
+                    }
+                }
+                activePart = null;
+            });
+        }
+
+        function revealAnswer(partId) {
+            const partInfo = historicalRockets[currentRocketIndex].parts[partId];
+            if (!partInfo) return;
+
+            let flash = 0;
+            const maxFlashes = 6;
+            let isVisible = false;
+
+            function animate() {
+                if (flash >= maxFlashes) {
+                    if (animationFrameId) {
+                        cancelAnimationFrame(animationFrameId);
+                    }
+                    // Redraw the rocket without the flash
+                    drawRocket();
+                    return;
+                }
+
+                drawRocket(); // Clear and redraw base outline
+
+                if (isVisible) {
+                    const path = createPath(partInfo);
+                    ctx.fillStyle = '#ff4d4d';
+                    ctx.globalAlpha = 0.8;
+                    ctx.fill(path);
+                    ctx.globalAlpha = 1.0;
+                }
+                
+                isVisible = !isVisible;
+                flash++;
+                animationFrameId = requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function checkCompletion() {
+            const requiredParts = Object.keys(historicalRockets[currentRocketIndex].parts).filter(key => historicalRockets[currentRocketIndex].parts[key] !== null);
+            const allPartsPlaced = requiredParts.every(part => partsPlaced[part]);
+            
+            if (allPartsPlaced) {
+                isAssembled = true;
+                partFeedback.textContent = '';
+                successMessage.style.display = 'block';
+                coloringPanel.style.display = 'flex';
+                document.getElementById('partsContainer').style.display = 'none';
+                
+                // Update score
+                rocketsCompleted++;
+                totalScore += 50; // 50 points for each completed rocket
+                updateScoreDisplay();
+                
+                drawRocket();
+            }
+        }
+        
+        function updateScoreDisplay() {
+            document.getElementById('rocketsCompleted').textContent = rocketsCompleted;
+            document.getElementById('totalScore').textContent = totalScore;
+        }
+
+        function setupColoring() {
+            const palette = document.getElementById('colorPalette');
+            palette.innerHTML = '';
+            colors.forEach(color => {
+                const colorBtn = document.createElement('div');
+                colorBtn.className = 'color-btn';
+                colorBtn.style.backgroundColor = color;
+                colorBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+                    colorBtn.classList.add('active');
+                    currentColor = color;
+                });
+                palette.appendChild(colorBtn);
+            });
+            if (palette.firstElementChild) {
+                palette.firstElementChild.classList.add('active');
+            }
+
+            canvas.addEventListener('click', (e) => {
+                if (!isAssembled) return;
+
+                const clickPos = {
+                    x: e.clientX - canvas.getBoundingClientRect().left,
+                    y: e.clientY - canvas.getBoundingClientRect().top
+                };
+
+                const rocketParts = historicalRockets[currentRocketIndex].parts;
+                for (const part in rocketParts) {
+                    const partInfo = rocketParts[part];
+                    if (!partInfo || !partInfo.path) continue;
+                    
+                    const path = createPath(partInfo);
+
+                    if (ctx.isPointInPath(path, clickPos.x, clickPos.y)) {
+                        partInfo.color = currentColor;
+                        drawRocket();
+                        break;
+                    }
+                }
+            });
+        }
+
+        function initGame() {
+            isAssembled = false;
+            partsPlaced = {};
+            incorrectTries = {};
+            currentColor = '#ff6b6b';
+            
+            const currentRocket = historicalRockets[currentRocketIndex];
+            rocketDescription.innerHTML = `<span class="rocket-name" data-text="${currentRocket.name} (${currentRocket.year})">${currentRocket.name} (${currentRocket.year})</span><br>${currentRocket.info}`;
+
+            successMessage.style.display = 'none';
+            coloringPanel.style.display = 'none';
+            document.getElementById('partsContainer').style.display = 'block';
+            partFeedback.textContent = '';
+            clueDisplay.textContent = '';
+            
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+
+            const allParts = ['noseCone', 'body', 'fins', 'engine', 'window'];
+            allParts.forEach(partId => {
+                const partEl = document.getElementById(partId);
+                if (partEl) {
+                    partEl.style.display = currentRocket.parts[partId] ? 'block' : 'none';
+                    if(currentRocket.parts[partId]) {
+                        currentRocket.parts[partId].color = '#fff';
+                    }
+                }
+            });
+            drawRocket();
+            setupColoring();
+        }
+
+        function nextRocket() {
+            currentRocketIndex = (currentRocketIndex + 1) % historicalRockets.length;
+            initGame();
+        }
+        
+        function endGame() {
+            // Calculate final score (rockets completed * 50, max 100)
+            const finalScore = Math.min(100, Math.floor(rocketsCompleted * 50));
+            
+            // Send score back to parent
+            window.parent.postMessage({
+                type: 'gameComplete',
+                score: finalScore,
+                details: {
+                    rocketsCompleted: rocketsCompleted,
+                    totalPossible: 100
+                }
+            }, '*');
+            
+            alert(`Game Over! Your final score is ${finalScore}/100. Well done!`);
+        }
+
+        createBackgroundStars();
+        setupDragAndDrop();
+        setupColoring();
+        initGame();
+        updateScoreDisplay();
+    </script>
+</body>
+</html>

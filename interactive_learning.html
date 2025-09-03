@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Solar System - NASA Educational Experience</title>
+<style>
+  /* Reset and base styles */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Arial', sans-serif;
+    background: radial-gradient(ellipse at center, #1a1a3a 0%, #0a0a23 70%, #000000 100%);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated Stars */
+  .stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* Welcome Modal */
+  .welcome-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+  
+  .welcome-content {
+    background: linear-gradient(135deg, #1a1a3a, #2d2d5a);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 600px;
+    border: 2px solid #ffd700;
+    box-shadow: 0 20px 60px rgba(255, 215, 0, 0.3);
+  }
+  
+  .welcome-content h1 {
+    color: #ffd700;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  }
+  
+  .welcome-content p {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    color: #ffffff;
+  }
+  
+  .start-journey-btn {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .start-journey-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  /* NASA Info Panel */
+  .nasa-info-panel {
+    position: fixed;
+    top: 100px;
+    right: -400px;
+    width: 380px;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(255, 215, 0, 0.5);
+    border-radius: 15px;
+    padding: 25px;
+    z-index: 1500;
+    transition: right 0.5s ease;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  
+  .nasa-info-panel.show {
+    right: 20px;
+  }
+  
+  .nasa-info-panel h3 {
+    color: #ffd700;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  
+  .nasa-info-panel p {
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+  
+  .nasa-fact {
+    background: rgba(255, 215, 0, 0.1);
+    border-left: 3px solid #ffd700;
+    padding: 12px;
+    margin: 15px 0;
+    border-radius: 5px;
+  }
+  
+  .close-panel {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: #ffd700;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Interactive Learning Buttons */
+  .learning-panel {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 1200;
+  }
+  
+  .learning-btn {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    font-size: 14px;
+    min-width: 160px;
+  }
+  
+  .learning-btn:hover {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    transform: translateX(5px);
+  }
+
+  /* Mission Tracker */
+  .mission-tracker {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    border-radius: 15px;
+    padding: 20px;
+    width: 300px;
+    z-index: 1200;
+  }
+  
+  .mission-tracker h4 {
+    color: #ffd700;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  
+  .mission-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+  }
+  
+  .mission-status {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+  
+  .active { background: #4caf50; }
+  .planned { background: #ff9800; }
+  .completed { background: #2196f3; }
+
+  /* Solar System container */
+  .solar-system {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+
+  /* Sun styles */
+  .sun {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, #ffeb3b 0%, #ff9800 50%, #ff5722 100%);
+    border-radius: 50%;
+    box-shadow:
+      0 0 40px #ff9800,
+      0 0 80px #ff5722,
+      0 0 120px #ff3d00;
+    animation: sunPulse 2s ease-in-out infinite alternate;
+    cursor: pointer;
+    z-index: 20;
+  }
+  .sun::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: radial-gradient(circle, transparent 40%, #ff9800 70%, transparent 100%);
+    border-radius: 50%;
+    animation: sunFlare 3s ease-in-out infinite;
+    opacity: 0.7;
+  }
+  @keyframes sunPulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.1); }
+  }
+  @keyframes sunFlare {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.7; }
+    50% { transform: rotate(180deg) scale(1.2); opacity: 0.9; }
+  }
+
+  /* Planet Orbits */
+  .orbit {
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: orbit linear infinite;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .orbit-mercury { width: 150px; height: 150px; animation-duration: 8s; }
+  .orbit-venus { width: 200px; height: 200px; animation-duration: 12s; }
+  .orbit-earth { width: 250px; height: 250px; animation-duration: 16s; }
+  .orbit-mars { width: 300px; height: 300px; animation-duration: 24s; }
+  .orbit-jupiter { width: 400px; height: 400px; animation-duration: 40s; }
+  .orbit-saturn { width: 480px; height: 480px; animation-duration: 56s; }
+  .orbit-uranus { width: 560px; height: 560px; animation-duration: 72s; }
+  .orbit-neptune { width: 640px; height: 640px; animation-duration: 88s; }
+  @keyframes orbit {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Planets */
+  .planet {
+    position: absolute;
+    border-radius: 50%;
+    cursor: pointer;
+    animation: planetSpin 5s linear infinite;
+    transition: all 0.3s ease;
+    z-index: 30;
+    pointer-events: auto;
+  }
+  .planet:hover {
+    transform: scale(1.3);
+    z-index: 35;
+  }
+  .planet.discovered {
+    box-shadow: 0 0 20px #4caf50 !important;
+  }
+  @keyframes planetSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Individual planets styling */
+  .mercury { width: 16px; height: 16px; background: radial-gradient(circle at 30% 30%, #c4a883 0%, #8c7853 50%, #5a4a3a 100%); top: -8px; right: -8px; box-shadow: 0 0 12px rgba(140, 120, 83, 0.7); }
+  .venus { width: 20px; height: 20px; background: radial-gradient(circle at 25% 25%, #ffc649 0%, #ff8c42 50%, #ff6b35 100%); top: -10px; right: -10px; box-shadow: 0 0 16px rgba(255, 140, 66, 0.8); }
+  .earth {
+    width: 22px; height: 22px;
+    background: radial-gradient(circle at 30% 20%, #6b93d6 20%, #4d79a4 40%, #2d5aa0 100%),
+                linear-gradient(45deg, #2d5aa0 25%, #4a7c59 25%, #4a7c59 50%, #2d5aa0 50%);
+    top: -11px; right: -11px; box-shadow: 0 0 18px rgba(107, 147, 214, 0.8); position: relative;
+  }
+  .earth::before {
+    content: ''; position: absolute; width: 6px; height: 6px; background: #4a7c59;
+    border-radius: 30% 70% 70% 30%; top: 6px; left: 4px;
+  }
+  .earth::after {
+    content: ''; position: absolute; width: 4px; height: 4px; background: #4a7c59;
+    border-radius: 50%; top: 3px; right: 3px;
+  }
+  .mars {
+    width: 18px; height: 18px;
+    background: radial-gradient(circle at 25% 25%, #ff6b47 0%, #cd5c5c 50%, #a0522d 100%);
+    top: -9px; right: -9px; box-shadow: 0 0 14px rgba(205, 92, 92, 0.7); position: relative;
+  }
+  .mars::before {
+    content: ''; position: absolute; width: 3px; height: 3px; background: #8b4513;
+    border-radius: 50%; top: 4px; left: 6px;
+  }
+  .jupiter {
+    width: 44px; height: 44px;
+    background: radial-gradient(circle at 30% 30%, #f4e4bc 0%, #d8ca9d 30%, #fab81e 60%, #ee841b 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(139,69,19,0.3) 3px, rgba(139,69,19,0.3) 6px);
+    top: -22px; right: -22px; box-shadow: 0 0 32px rgba(238, 132, 27, 0.8); position: relative;
+  }
+  .jupiter::before {
+    content: ''; position: absolute; width: 8px; height: 8px; background: #b8860b;
+    border-radius: 50%; top: 10px; left: 15px;
+  }
+  .saturn {
+    width: 38px; height: 38px;
+    background: radial-gradient(circle at 30% 30%, #fff8dc 0%, #fad5a5 50%, #ffb347 100%);
+    top: -19px; right: -19px; box-shadow: 0 0 28px rgba(250, 213, 165, 0.8);
+    position: relative;
+  }
+  .saturn::before {
+    content: ''; position: absolute; width: 56px; height: 56px; border: 3px solid rgba(250, 213, 165, 0.6);
+    border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateX(75deg);
+  }
+  .saturn::after {
+    content: ''; position: absolute; width: 62px; height: 62px; border: 2px solid rgba(250, 213, 165, 0.4);
+    border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateX(75deg);
+  }
+  .uranus {
+    width: 32px; height: 32px;
+    background: radial-gradient(circle at 30% 30%, #b8e6ff 0%, #4fd0ff 50%, #1e90ff 100%);
+    top: -16px; right: -16px; box-shadow: 0 0 24px rgba(79, 208, 255, 0.7);
+    position: relative;
+  }
+  .uranus::before {
+    content: ''; position: absolute; width: 46px; height: 46px; border: 2px solid rgba(79, 208, 255, 0.4);
+    border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotateZ(90deg);
+  }
+  .neptune {
+    width: 30px; height: 30px;
+    background: radial-gradient(circle at 30% 30%, #87ceeb 0%, #4682b4 50%, #191970 100%);
+    top: -15px; right: -15px; box-shadow: 0 0 22px rgba(70, 130, 180, 0.7);
+    position: relative;
+  }
+  .neptune::before {
+    content: ''; position: absolute; width: 4px; height: 4px; background: #000080;
+    border-radius: 50%; top: 8px; left: 10px;
+  }
+
+  /* Space Missions Indicators */
+  .mission-indicator {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #4caf50;
+    border-radius: 50%;
+    animation: missionPulse 2s infinite;
+    pointer-events: none;
+  }
+  @keyframes missionPulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  /* Enhanced tooltip styles */
+  .tooltip {
+    position: fixed;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(15px);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    border: 2px solid rgba(255, 215, 0, 0.5);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 400px;
+    z-index: 1000;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  }
+  .tooltip.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .tooltip h3 {
+    color: #ffd700;
+    margin-bottom: 15px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .tooltip p {
+    margin-bottom: 15px;
+  }
+  .tooltip .stats {
+    background: rgba(255, 215, 0, 0.1);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #ffd700;
+    border-left: 3px solid #ffd700;
+  }
+  .tooltip .missions {
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(76, 175, 80, 0.1);
+    border-radius: 8px;
+    border-left: 3px solid #4caf50;
+  }
+  .tooltip .missions h4 {
+    color: #4caf50;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  /* Controls */
+  .controls {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 1000;
+  }
+  .control-button {
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    font-weight: 500;
+  }
+  .control-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+  .control-button.active {
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+  }
+
+  /* Back Button */
+  .back-button {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    padding: 12px 25px;
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: bold;
+    z-index: 1000;
+    transition: all 0.3s ease;
+  }
+  .back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  /* Title */
+  .title {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    font-size: 24px;
+    font-weight: bold;
+    background: linear-gradient(45deg, #ffd700, #ffea00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    z-index: 1000;
+  }
+
+  /* Discovery Progress */
+  .discovery-progress {
+    position: fixed;
+    top: 80px;
+    right: 30px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    border-radius: 15px;
+    padding: 15px;
+    z-index: 1100;
+    min-width: 200px;
+  }
+
+  .progress-bar {
+    background: rgba(255, 255, 255, 0.2);
+    height: 8px;
+    border-radius: 4px;
+    margin: 10px 0;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(45deg, #4caf50, #8bc34a);
+    height: 100%;
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 4px;
+  }
+
+  /* Quiz Modal */
+  .quiz-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2500;
+  }
+
+  .quiz-content {
+    background: linear-gradient(135deg, #1a1a3a, #2d2d5a);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 600px;
+    border: 2px solid #ffd700;
+  }
+
+  .quiz-question {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+    color: #ffffff;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .quiz-option {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .quiz-option:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .quiz-option.correct {
+    border-color: #4caf50;
+    background: rgba(76, 175, 80, 0.2);
+  }
+
+  .quiz-option.wrong {
+    border-color: #f44336;
+    background: rgba(244, 67, 54, 0.2);
+  }
+
+  /* Timeline container */
+  .timeline-container {
+    max-width: 900px;
+    margin: 0 auto 100px;
+    padding: 74px 20px 0 20px;
+    position: relative;
+    z-index: 20;
+  }
+
+  /* Timeline Heading Styling */
+  .timeline-container h2 {
+    text-align: center;
+    margin-bottom: 0px;
+    color: #ffd700;
+    user-select: none;
+    font-weight: 900;
+    font-size: 2.8rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-shadow: 3px 3px 10px rgba(255, 215, 0, 0.8);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  /* Timeline filter buttons */
+  .timeline-filters {
+    text-align: center;
+    margin: 40px 0 50px;
+  }
+  .filter-btn {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 10px 18px;
+    margin: 5px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    display: inline-block;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    transform: translateY(-2px);
+  }
+
+  /* The timeline vertical line */
+  .timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 350px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: calc(100% - 200px);
+    width: 5px;
+    background: linear-gradient(180deg, #ffd700, #ff9800, #ffd700);
+    border-radius: 3px;
+    z-index: 1;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+  }
+
+  /* Timeline items */
+  .timeline-item {
+    position: relative;
+    width: 50%;
+    padding: 25px 45px;
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 0.8s ease-out;
+    margin-bottom: 40px;
+    margin-top: 60px;
+  }
+
+  .timeline-item:first-of-type {
+    margin-top: 100px;
+  }
+
+  /* Left side timeline items */
+  .timeline-item.left {
+    left: 0;
+    text-align: right;
+  }
+
+  /* Right side timeline items */
+  .timeline-item.right {
+    left: 50%;
+    text-align: left;
+  }
+
+  /* Circle indicator with category colors */
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    top: 35px;
+    width: 22px;
+    height: 22px;
+    background-color: #ffea00;
+    border-radius: 50%;
+    border: 5px solid #3a86ff;
+    z-index: 2;
+    box-shadow: 0 0 15px rgba(255, 234, 0, 0.6);
+  }
+  .timeline-item.left::before {
+    right: -11px;
+  }
+  .timeline-item.right::before {
+    left: -11px;
+  }
+
+  /* Category specific colors */
+  .timeline-item.milestone::before { border-color: #ff6b6b; }
+  .timeline-item.rover::before { border-color: #4ecdc4; }
+  .timeline-item.telescope::before { border-color: #45b7d1; }
+  .timeline-item.satellite::before { border-color: #96ceb4; }
+  .timeline-item.probe::before { border-color: #ffeaa7; }
+  .timeline-item.station::before { border-color: #dda0dd; }
+  .timeline-item.private::before { border-color: #ff9ff3; }
+  .timeline-item.future::before { border-color: #54a0ff; }
+
+  /* Active timeline item on scroll */
+  .timeline-item.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Hidden items for filtering */
+  .timeline-item.hidden {
+    display: none;
+  }
+
+  /* Timeline text styles */
+  .timeline-item h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: #ffd700;
+    font-weight: bold;
+  }
+  .timeline-item p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #eee;
+    margin-bottom: 12px;
+  }
+  .timeline-item .category {
+    font-size: 12px;
+    color: #aaa;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Enhanced visual elements */
+  .timeline-item .significance {
+    background: rgba(255, 215, 0, 0.15);
+    border-left: 4px solid #ffd700;
+    padding: 12px 15px;
+    margin-top: 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #ffd700;
+    font-style: italic;
+  }
+
+  /* Responsive adjustments */
+  @media screen and (max-width: 768px) {
+    .learning-panel, .mission-tracker {
+      display: none;
+    }
+    
+    .nasa-info-panel {
+      width: 90%;
+      right: -95%;
+      top: 100px;
+    }
+    
+    .nasa-info-panel.show {
+      right: 5%;
+    }
+    
+    .timeline-item {
+      width: 100%;
+      padding-left: 80px;
+      padding-right: 30px;
+      text-align: left;
+      margin-bottom: 35px;
+    }
+    .timeline-item::before {
+      top: 25px;
+      left: 35px !important;
+      right: auto !important;
+    }
+    .timeline-container::before {
+      left: 35px;
+      top: 240px;
+    }
+    .timeline-filters {
+      text-align: left;
+      padding-left: 80px;
+    }
+    .filter-btn {
+      display: block;
+      margin: 8px 0;
+      width: fit-content;
+    }
+    .timeline-item:first-of-type {
+      margin-top: 50px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <!-- Welcome Modal -->
+  <div class="welcome-modal" id="welcomeModal">
+    <div class="welcome-content">
+      <h1>🚀 Welcome to NASA's Universe!</h1>
+      <p>Embark on an incredible journey through space! Discover planets, learn about groundbreaking missions, and explore the wonders of our solar system.</p>
+      <p><strong>Click on planets to learn amazing facts, take quizzes, and track your space exploration progress!</strong></p>
+      <button class="start-journey-btn" id="startJourney">Begin Your Space Adventure</button>
+    </div>
+  </div>
+
+  <!-- NASA Info Panel -->
+  <div class="nasa-info-panel" id="nasaInfoPanel">
+    <button class="close-panel" id="closePanel">&times;</button>
+    <h3>🌟 What is NASA?</h3>
+    <p>NASA (National Aeronautics and Space Administration) is America's space agency, established in 1958. We explore space, study Earth, and push the boundaries of human knowledge!</p>
+    
+    <div class="nasa-fact">
+      <strong>Amazing Fact:</strong> NASA has sent humans to the Moon 6 times and currently operates rovers on Mars!
+    </div>
+    
+    <p><strong>NASA's Mission:</strong></p>
+    <p>• Explore space and expand human presence</p>
+    <p>• Understand Earth and protect our home planet</p>
+    <p>• Search for life beyond Earth</p>
+    <p>• Inspire the next generation of explorers</p>
+    
+    <div class="nasa-fact">
+      <strong>Did You Know?</strong> The International Space Station travels at 28,000 km/h and orbits Earth every 90 minutes!
+    </div>
+  </div>
+
+  <!-- Interactive Learning Panel -->
+  <div class="learning-panel">
+    <button class="learning-btn" id="aboutNasaBtn">About NASA 🚀</button>
+    <button class="learning-btn" id="quizBtn">Space Quiz 🧠</button>
+    <button class="learning-btn" id="factsBtn">Amazing Facts ⭐</button>
+    <button class="learning-btn" id="missionsBtn">Current Missions 🛰️</button>
+  </div>
+
+  <!-- Mission Tracker -->
+  <div class="mission-tracker">
+    <h4>🚀 Live NASA Missions</h4>
+    <div class="mission-item">
+      <span>Perseverance (Mars)</span>
+      <span class="mission-status active">ACTIVE</span>
+    </div>
+    <div class="mission-item">
+      <span>James Webb Telescope</span>
+      <span class="mission-status active">ACTIVE</span>
+    </div>
+    <div class="mission-item">
+      <span>Parker Solar Probe</span>
+      <span class="mission-status active">ACTIVE</span>
+    </div>
+    <div class="mission-item">
+      <span>Europa Clipper</span>
+      <span class="mission-status planned">EN ROUTE</span>
+    </div>
+    <div class="mission-item">
+      <span>Artemis Moon Landing</span>
+      <span class="mission-status planned">PLANNED</span>
+    </div>
+  </div>
+
+  <!-- Discovery Progress -->
+  <div class="discovery-progress">
+    <h4 style="color: #ffd700; margin-bottom: 10px;">🌌 Discovery Progress</h4>
+    <div>Planets Explored: <span id="planetsDiscovered">0</span>/8</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div style="font-size: 12px; margin-top: 5px;">Click planets to explore!</div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div class="quiz-modal" id="quizModal">
+    <div class="quiz-content">
+      <h2 style="color: #ffd700; margin-bottom: 20px;">🚀 Space Explorer Quiz</h2>
+      <div class="quiz-question" id="quizQuestion">Loading question...</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <button class="start-journey-btn" id="nextQuestionBtn" style="display: none;">Next Question</button>
+      <button class="start-journey-btn" id="closeQuizBtn">Close Quiz</button>
+    </div>
+  </div>
+
+  <a href="#" class="back-button" id="backButton">← Back to Menu</a>
+  <div class="title">NASA Solar System Explorer</div>
+
+  <div class="solar-system">
+    <!-- Sun -->
+    <div class="sun" data-info="sun"></div>
+    
+    <!-- Mission Indicators -->
+    <div class="mission-indicator" style="top: 50%; left: 48%; animation-delay: 0s;"></div>
+    <div class="mission-indicator" style="top: 45%; left: 52%; animation-delay: 1s;"></div>
+    
+    <!-- Planet Orbits and Planets -->
+    <div class="orbit orbit-mercury">
+      <div class="planet mercury" data-info="mercury"></div>
+    </div>
+    <div class="orbit orbit-venus">
+      <div class="planet venus" data-info="venus"></div>
+    </div>
+    <div class="orbit orbit-earth">
+      <div class="planet earth" data-info="earth"></div>
+    </div>
+    <div class="orbit orbit-mars">
+      <div class="planet mars" data-info="mars"></div>
+      <div class="mission-indicator" style="top: 10px; right: 15px;"></div>
+    </div>
+    <div class="orbit orbit-jupiter">
+      <div class="planet jupiter" data-info="jupiter"></div>
+    </div>
+    <div class="orbit orbit-saturn">
+      <div class="planet saturn" data-info="saturn"></div>
+    </div>
+    <div class="orbit orbit-uranus">
+      <div class="planet uranus" data-info="uranus"></div>
+    </div>
+    <div class="orbit orbit-neptune">
+      <div class="planet neptune" data-info="neptune"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control-button active" id="normalSpeedBtn">🌍 Normal Speed</div>
+    <div class="control-button" id="fastSpeedBtn">⚡ Fast Forward</div>
+    <div class="control-button" id="pauseBtn">⏸️ Pause</div>
+  </div>
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Enhanced Space Exploration Timeline -->
+  <div class="timeline-container" id="scrollTimeline">
+    <h2>🚀 NASA Space Exploration Timeline</h2>
+    
+    <div class="timeline-filters">
+      <button class="filter-btn active" data-filter="all">🌌 All Missions</button>
+      <button class="filter-btn" data-filter="milestone">🏆 Historic Milestones</button>
+      <button class="filter-btn" data-filter="rover">🔴 Mars Exploration</button>
+      <button class="filter-btn" data-filter="telescope">🔭 Space Telescopes</button>
+      <button class="filter-btn" data-filter="probe">🛰️ Deep Space Probes</button>
+      <button class="filter-btn" data-filter="station">🏗️ Space Stations</button>
+      <button class="filter-btn" data-filter="private">🏢 Commercial Space</button>
+    </div>
+
+    <!-- 1950s-1960s: Space Age Begins -->
+    <div class="timeline-item left milestone">
+      <h3>1957 - Sputnik 1: The Space Race Begins! 🛰️</h3>
+      <p>The world's first artificial satellite, launched by the Soviet Union. This basketball-sized sphere shocked the world and started the space race between superpowers!</p>
+      <div class="significance">This tiny satellite proved that humans could send objects to space, inspiring NASA's creation in 1958</div>
+      <div class="category">Historic Milestone</div>
+    </div>
+    
+    <div class="timeline-item right milestone">
+      <h3>1961 - Yuri Gagarin: First Human in Space! 👨‍🚀</h3>
+      <p>Soviet cosmonaut Yuri Gagarin became the first human to orbit Earth in just 108 minutes aboard Vostok 1. He famously said "I see Earth! It is so beautiful!"</p>
+      <div class="significance">Proved humans could survive in space, paving the way for all future astronaut missions</div>
+      <div class="category">Historic Milestone</div>
+    </div>
+    
+    <div class="timeline-item left milestone">
+      <h3>1969 - Apollo 11: "One Giant Leap for Mankind!" 🌙</h3>
+      <p>Neil Armstrong and Buzz Aldrin walked on the Moon while Michael Collins orbited above. Over 650 million people watched this historic moment on TV!</p>
+      <div class="significance">Greatest human achievement - we literally reached another world and safely returned home!</div>
+      <div class="category">Historic Milestone</div>
+    </div>
+
+    <!-- 1970s: Planetary Exploration -->
+    <div class="timeline-item right rover">
+      <h3>1971 - Mars 3: First Mars Landing! 🔴</h3>
+      <p>The first spacecraft to successfully land on Mars and send back data. Although it only worked for 20 seconds, it proved we could reach the Red Planet!</p>
+      <div class="significance">First successful Mars landing - the beginning of our quest to explore other planets</div>
+      <div class="category">Mars Exploration</div>
+    </div>
+
+    <div class="timeline-item left probe">
+      <h3>1977 - Voyager Twins: The Grand Tour! 🚀</h3>
+      <p>Voyager 1 & 2 launched to explore Jupiter, Saturn, Uranus, and Neptune. They sent back stunning photos and are still traveling through space today - 45+ years later!</p>
+      <div class="significance">Voyager 1 is now in interstellar space - the farthest human-made object from Earth!</div>
+      <div class="category">Deep Space Probe</div>
+    </div>
+
+    <!-- 1980s-1990s: Space Stations and Telescopes -->
+    <div class="timeline-item right station">
+      <h3>1986 - Mir Space Station: Living in Space! 🏗️</h3>
+      <p>Soviet space station where astronauts lived for months at a time. It taught us how humans can survive long-duration space missions!</p>
+      <div class="significance">Proved humans can live and work in space for extended periods - essential for future Mars missions</div>
+      <div class="category">Space Station</div>
+    </div>
+
+    <div class="timeline-item left telescope">
+      <h3>1990 - Hubble Space Telescope: Universe's Eye! 🔭</h3>
+      <p>NASA's famous space telescope has taken over 1.5 million observations, showing us galaxies billions of light-years away and helping discover that the universe is expanding faster!</p>
+      <div class="significance">Revolutionized astronomy - showed us the universe is far stranger and more beautiful than we imagined</div>
+      <div class="category">Space Telescope</div>
+    </div>
+
+    <!-- 2000s: Mars Renaissance -->
+    <div class="timeline-item right station">
+      <h3>2000 - International Space Station: United in Space! 🌍</h3>
+      <p>The largest international cooperation project ever! Astronauts from many countries live and work together 400km above Earth, conducting amazing experiments!</p>
+      <div class="significance">Shows what humanity can achieve when we work together - a symbol of peaceful international cooperation</div>
+      <div class="category">Space Station</div>
+    </div>
+
+    <div class="timeline-item left rover">
+      <h3>2004 - Mars Rovers Spirit & Opportunity: Robot Explorers! 🤖</h3>
+      <p>Twin rovers landed on Mars for a 90-day mission. Opportunity kept working for 15 years! They found definitive proof that water once flowed on Mars!</p>
+      <div class="significance">Provided definitive evidence of ancient water on Mars - suggesting life might have existed there!</div>
+      <div class="category">Mars Exploration</div>
+    </div>
+
+    <!-- 2010s: Commercial Space and New Horizons -->
+    <div class="timeline-item right private">
+      <h3>2012 - SpaceX Dragon: Private Space Revolution! 🚀</h3>
+      <p>First private company to deliver cargo to the International Space Station! This started a new era where companies, not just governments, can explore space.</p>
+      <div class="significance">Made space more accessible and affordable - opening space exploration to private innovation</div>
+      <div class="category">Commercial Space</div>
+    </div>
+
+    <div class="timeline-item left rover">
+      <h3>2012 - Curiosity: Nuclear-Powered Mars Explorer! ⚛️</h3>
+      <p>Car-sized rover with 17 cameras and a laser that vaporizes rocks! It confirmed that ancient Mars had conditions suitable for life and found organic compounds!</p>
+      <div class="significance">Confirmed Mars was once habitable and continues to make discoveries about potential past life</div>
+      <div class="category">Mars Exploration</div>
+    </div>
+
+    <div class="timeline-item right probe">
+      <h3>2015 - New Horizons Pluto Flyby: Pluto Revealed! ✨</h3>
+      <p>After traveling for 9 years, New Horizons gave us our first close-up look at Pluto, revealing heart-shaped plains and active geology on this distant world!</p>
+      <div class="significance">Completed humanity's first survey of all classical planets in our solar system</div>
+      <div class="category">Deep Space Probe</div>
+    </div>
+
+    <!-- 2020s: New Era -->
+    <div class="timeline-item left rover">
+      <h3>2021 - Perseverance & Ingenuity: Mars Helicopter Era! 🚁</h3>
+      <p>Advanced rover with the first helicopter on another planet! Ingenuity made history with powered flight on Mars, while Perseverance searches for ancient microbial life!</p>
+      <div class="significance">First powered flight on another planet and active search for signs of ancient life on Mars</div>
+      <div class="category">Mars Exploration</div>
+    </div>
+
+    <div class="timeline-item right telescope">
+      <h3>2021 - James Webb Space Telescope: Time Machine! ⏰</h3>
+      <p>The most powerful space telescope ever built! It can see so far into space that it's literally looking back in time, showing us the first galaxies ever formed!</p>
+      <div class="significance">Revolutionizing our understanding of the early universe and finding water on distant exoplanets</div>
+      <div class="category">Space Telescope</div>
+    </div>
+
+    <div class="timeline-item left private">
+      <h3>2020 - Crew Dragon: America Returns to Space! 🇺🇸</h3>
+      <p>SpaceX became the first private company to send astronauts to space, ending America's 9-year dependence on Russian rockets!</p>
+      <div class="significance">Restored American spaceflight capability and proved commercial crew programs work</div>
+      <div class="category">Commercial Space</div>
+    </div>
+
+    <div class="timeline-item right milestone">
+      <h3>2022 - Artemis I: Return to the Moon Begins! 🌙</h3>
+      <p>Uncrewed test flight of NASA's most powerful rocket ever built! This is the first step in returning humans to the Moon for the first time since 1972!</p>
+      <div class="significance">Beginning of humanity's return to the Moon and preparation for Mars missions</div>
+      <div class="category">Historic Milestone</div>
+    </div>
+
+    <!-- Recent and Future -->
+    <div class="timeline-item left probe">
+      <h3>2024 - Europa Clipper: Ocean Moon Explorer! 🌊</h3>
+      <p>Launched to study Jupiter's moon Europa, which has more water than all Earth's oceans combined under its icy surface! It might harbor life!</p>
+      <div class="significance">Could discover life in Europa's subsurface ocean - one of the most promising places for life in our solar system</div>
+      <div class="category">Deep Space Probe</div>
+    </div>
+
+    <div class="timeline-item right milestone">
+      <h3>2026 - Artemis III: Humans Return to the Moon! 👩‍🚀</h3>
+      <p>The first woman and first person of color will walk on the Moon! This mission will establish a lunar base for sustainable exploration and prepare for Mars missions.</p>
+      <div class="significance">Historic return to the Moon with plans for permanent human presence and Mars preparation</div>
+      <div class="category">Historic Milestone</div>
+    </div>
+
+    <div class="timeline-item left probe">
+      <h3>2030s - Mars Sample Return: Bringing Mars Home! 📦</h3>
+      <p>The most complex robotic mission ever attempted! Multiple spacecraft will work together to bring Martian samples back to Earth for detailed analysis.</p>
+      <div class="significance">First samples from another planet returned to Earth - could contain evidence of ancient life</div>
+      <div class="category">Deep Space Probe</div>
+    </div>
+
+    <div class="timeline-item right milestone">
+      <h3>2030s - First Humans to Mars: The Ultimate Adventure! 🚀</h3>
+      <p>The greatest journey in human history! The first crew will travel to Mars, making humanity a multi-planetary species and opening the door to Mars colonies!</p>
+      <div class="significance">Will make humans a multi-planetary species - ensuring our survival and expanding human civilization</div>
+      <div class="category">Historic Milestone</div>
+    </div>
+
+  </div>
+
+<script>
+    // Enhanced planet information with NASA missions
+    const planetInfo = {
+      sun: {
+        name: "The Sun ☀️",
+        info: "Our amazing star! The Sun is like a giant nuclear power plant that gives us light and warmth. It's so big that 1.3 million Earths could fit inside it! NASA studies the Sun with special spacecraft to understand how it affects Earth and space weather.",
+        stats: "Temperature: 15 million°C at core | Age: 4.6 billion years | Distance: 150 million km from Earth",
+        missions: "Parker Solar Probe is currently 'touching' the Sun, flying through its corona to unlock solar mysteries!"
+      },
+      mercury: {
+        name: "Mercury ☿️",
+        info: "The speed demon of our solar system! Mercury zips around the Sun in just 88 Earth days, but a single day on Mercury lasts 176 Earth days! It has wild temperature swings - hot enough to melt lead during the day, freezing cold at night. No atmosphere means no protection from space rocks!",
+        stats: "Distance from Sun: 58 million km | Day length: 176 Earth days | No moons | No atmosphere",
+        missions: "NASA's MESSENGER spacecraft mapped Mercury from 2011-2015, discovering water ice at its poles!"
+      },
+      venus: {
+        name: "Venus ♀️",
+        info: "Earth's 'evil twin'! Venus is the hottest planet in our solar system - hotter than Mercury even though it's farther from the Sun! Its thick, toxic atmosphere creates a runaway greenhouse effect. It rains acid and the pressure could crush a submarine! Venus spins backwards compared to most planets.",
+        stats: "Surface Temperature: 462°C | Atmosphere: 96% carbon dioxide | Pressure: 90x Earth's | Spins backwards!",
+        missions: "NASA is planning VERITAS and DAVINCI+ missions to study Venus's surface and atmosphere in detail!"
+      },
+      earth: {
+        name: "Earth 🌍",
+        info: "Our beautiful home! Earth is the only known planet with life, thanks to liquid water, breathable atmosphere, and perfect distance from the Sun. It's like a giant spaceship carrying millions of species through space! 71% is covered by water, and it has the perfect conditions for life as we know it.",
+        stats: "Age: 4.5 billion years | 1 Moon | 71% water coverage | Perfect distance from Sun for life",
+        missions: "NASA has hundreds of Earth-observing satellites studying climate, weather, and how our planet is changing!"
+      },
+      mars: {
+        name: "Mars 🔴",
+        info: "The Red Planet and our next home? Mars gets its rusty red color from iron oxide (rust) in its soil. It has the biggest volcano (Olympus Mons - 3x taller than Mount Everest!) and the deepest canyon in the solar system! Days on Mars are similar to Earth (24 hours 37 minutes). It might have had life billions of years ago!",
+        stats: "2 small moons (Phobos & Deimos) | Day: 24h 37m | Seasons like Earth | Polar ice caps",
+        missions: "Perseverance rover & Ingenuity helicopter are currently exploring Mars, searching for signs of ancient life!"
+      },
+      jupiter: {
+        name: "Jupiter ♃",
+        info: "The solar system's giant protector! Jupiter is so massive it could swallow all other planets combined! Its Great Red Spot is a storm bigger than Earth that's been raging for over 400 years! Jupiter acts like a cosmic vacuum cleaner, protecting inner planets from asteroids and comets with its powerful gravity.",
+        stats: "95+ moons including Europa (has an ocean!) | Great Red Spot: storm larger than Earth | Made mostly of gas",
+        missions: "NASA's Juno mission is studying Jupiter's interior, and Europa Clipper will explore its moon Europa's hidden ocean!"
+      },
+      saturn: {
+        name: "Saturn 🪐",
+        info: "The jewel of our solar system! Saturn's spectacular rings are made of billions of ice and rock particles - some as small as dust, others as big as mountains! Saturn is so light it would float in a bathtub (if you had one big enough)! Its moon Titan has rivers and lakes, but they're filled with liquid methane instead of water!",
+        stats: "140+ moons | Spectacular ring system | Less dense than water | Titan has methane lakes",
+        missions: "NASA's Cassini mission (1997-2017) revealed Saturn's incredible secrets and discovered geysers on moon Enceladus!"
+      },
+      uranus: {
+        name: "Uranus ♅",
+        info: "The sideways planet! Uranus is tilted at 98 degrees, so it literally rolls on its side as it orbits the Sun! This means its poles experience 42 years of continuous sunlight, then 42 years of darkness! It's an 'ice giant' made mostly of water, methane, and ammonia. It has faint rings and a strange magnetic field.",
+        stats: "27+ moons | Tilted 98° on its side | Ice giant composition | Faint ring system | Very cold: -224°C",
+        missions: "Only NASA's Voyager 2 has visited Uranus (1986). New missions are being planned to return to this mysterious world!"
+      },
+      neptune: {
+        name: "Neptune ♆",
+        info: "The windiest world! Neptune has the fastest winds in the solar system - up to 2,100 km/h (faster than the speed of sound on Earth)! This beautiful blue 'ice giant' is the farthest planet from the Sun and takes 165 Earth years to complete one orbit. Its largest moon, Triton, orbits backwards and might be a captured asteroid!",
+        stats: "16+ moons | Fastest winds: 2,100 km/h | Takes 165 Earth years to orbit Sun | Deep blue color from methane",
+        missions: "Like Uranus, only Voyager 2 has visited Neptune (1989). Scientists want to send new missions to explore these distant ice giants!"
+      }
+    };
+
+    // Quiz questions for beginners
+    const quizQuestions = [
+      {
+        question: "Which planet is known as the 'Red Planet'?",
+        options: ["Venus", "Mars", "Jupiter", "Mercury"],
+        correct: 1,
+        explanation: "Mars is called the Red Planet because of iron oxide (rust) on its surface!"
+      },
+      {
+        question: "What does NASA stand for?",
+        options: ["National Air and Space Administration", "North American Space Agency", "National Aeronautics and Space Administration", "New Astronomy and Science Association"],
+        correct: 2,
+        explanation: "NASA stands for National Aeronautics and Space Administration, founded in 1958!"
+      },
+      {
+        question: "Which planet has spectacular rings made of ice and rock?",
+        options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+        correct: 1,
+        explanation: "Saturn is famous for its beautiful ring system made of billions of ice and rock particles!"
+      },
+      {
+        question: "What was the first human mission to land on the Moon?",
+        options: ["Apollo 10", "Apollo 11", "Apollo 12", "Gemini 7"],
+        correct: 1,
+        explanation: "Apollo 11 was the first mission to land humans on the Moon in 1969!"
+      },
+      {
+        question: "Which planet is the hottest in our solar system?",
+        options: ["Mercury", "Venus", "Earth", "Mars"],
+        correct: 1,
+        explanation: "Venus is the hottest planet due to its thick atmosphere creating a greenhouse effect!"
+      }
+    ];
+
+    // Amazing space facts
+    const spaceFacts = [
+      "🌟 One day on Venus is longer than its year!",
+      "🌊 Jupiter's moon Europa has more water than all Earth's oceans combined!",
+      "⚡ Lightning on Jupiter is 1000 times more powerful than Earth's lightning!",
+      "🌪️ A storm on Neptune can last for months and has winds faster than the speed of sound!",
+      "🚀 The International Space Station travels at 28,000 km/h - that's 17,500 mph!",
+      "🌙 You could fit all the other planets in our solar system in the space between Earth and the Moon!",
+      "☄️ There are more possible games of chess than there are atoms in the observable universe!",
+      "🌟 Neutron stars are so dense that a teaspoon of one would weigh as much as Mount Everest!",
+      "🌌 It would take 9 years to walk to the Moon if you could walk non-stop!"
+    ];
+
+    // Game state
+    let discoveredPlanets = new Set();
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+
+    // Timeline filtering functionality
+    let currentFilter = 'all';
+    
+    function filterTimeline(category) {
+      const items = document.querySelectorAll('.timeline-item');
+      const buttons = document.querySelectorAll('.filter-btn');
+      
+      // Update active button
+      buttons.forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-filter="${category}"]`).classList.add('active');
+      
+      // Filter items
+      items.forEach(item => {
+        if (category === 'all' || item.classList.contains(category)) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+      
+      currentFilter = category;
+    }
+
+    // Create animated stars
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      const numStars = 400;
+      for (let i = 0; i < numStars; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 3 + 's';
+        star.style.opacity = Math.random() * 0.8 + 0.2;
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // Enhanced tooltip system
+    const tooltip = document.getElementById('tooltip');
+    function showTooltip(e, info) {
+      const data = planetInfo[info];
+      tooltip.innerHTML = `
+        <h3>${data.name}</h3>
+        <p>${data.info}</p>
+        <div class="stats">${data.stats}</div>
+        <div class="missions"><h4>🚀 NASA Missions:</h4>${data.missions}</div>
+      `;
+      
+      // Position tooltip smartly
+      const tooltipRect = tooltip.getBoundingClientRect();
+      let left = e.clientX + 15;
+      let top = e.clientY + 15;
+      
+      if (left + 400 > window.innerWidth) left = e.clientX - 415;
+      if (top + 200 > window.innerHeight) top = e.clientY - 200;
+      
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+      tooltip.classList.add('show');
+    }
+
+    function hideTooltip() { 
+      tooltip.classList.remove('show'); 
+    }
+
+    // Discovery system
+    function discoverPlanet(planetName) {
+      if (!discoveredPlanets.has(planetName)) {
+        discoveredPlanets.add(planetName);
+        document.querySelector(`[data-info="${planetName}"]`).classList.add('discovered');
+        updateDiscoveryProgress();
+        
+        // Show celebration message
+        showMessage(`🎉 You discovered ${planetInfo[planetName].name}! Great job, space explorer!`);
+      }
+    }
+
+    function updateDiscoveryProgress() {
+      const progress = (discoveredPlanets.size / 8) * 100;
+      document.getElementById('planetsDiscovered').textContent = discoveredPlanets.size;
+      document.getElementById('progressFill').style.width = progress + '%';
+      
+      if (discoveredPlanets.size === 8) {
+        setTimeout(() => {
+          showMessage("🌟 Congratulations! You've explored our entire solar system! You're now a certified NASA Space Explorer! 🚀");
+        }, 500);
+      }
+    }
+
+    // Message system
+    function showMessage(message) {
+      // Create temporary message element
+      const messageEl = document.createElement('div');
+      messageEl.style.cssText = `
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        background: linear-gradient(45deg, #667eea, #764ba2); color: white; 
+        padding: 20px 30px; border-radius: 15px; z-index: 3000;
+        font-size: 16px; font-weight: bold; text-align: center; max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: messageSlide 0.5s ease;
+      `;
+      messageEl.textContent = message;
+      document.body.appendChild(messageEl);
+      
+      setTimeout(() => {
+        messageEl.style.opacity = '0';
+        messageEl.style.transform = 'translate(-50%, -50%) scale(0.8)';
+        setTimeout(() => messageEl.remove(), 300);
+      }, 3000);
+    }
+
+    // Quiz system
+    let currentQuizQuestion = 0;
+    function startQuiz() {
+      currentQuizQuestion = 0;
+      quizScore = 0;
+      showQuizQuestion();
+      document.getElementById('quizModal').style.display = 'flex';
+    }
+
+    function showQuizQuestion() {
+      if (currentQuizQuestion >= quizQuestions.length) {
+        // Quiz completed
+        document.getElementById('quizQuestion').textContent = `🎉 Quiz Complete! You scored ${quizScore}/${quizQuestions.length}!`;
+        document.getElementById('quizOptions').innerHTML = '';
+        document.getElementById('nextQuestionBtn').style.display = 'none';
+        
+        let message = '';
+        if (quizScore === quizQuestions.length) message = "Perfect! You're a space expert! 🚀⭐";
+        else if (quizScore >= quizQuestions.length * 0.7) message = "Great job! You know a lot about space! 🌟";
+        else message = "Good start! Keep exploring to learn more! 🌌";
+        
+        document.getElementById('quizQuestion').innerHTML += `<br><br>${message}`;
+        return;
+      }
+
+      const question = quizQuestions[currentQuizQuestion];
+      document.getElementById('quizQuestion').textContent = `Question ${currentQuizQuestion + 1}/${quizQuestions.length}: ${question.question}`;
+      
+      const optionsHtml = question.options.map((option, index) => 
+        `<div class="quiz-option" data-index="${index}">${option}</div>`
+      ).join('');
+      
+      document.getElementById('quizOptions').innerHTML = optionsHtml;
+      document.getElementById('nextQuestionBtn').style.display = 'none';
+
+      // Add click handlers to options
+      document.querySelectorAll('.quiz-option').forEach((option, index) => {
+        option.addEventListener('click', () => selectQuizAnswer(index));
+      });
+    }
+
+    function selectQuizAnswer(selectedIndex) {
+      const question = quizQuestions[currentQuizQuestion];
+      const options = document.querySelectorAll('.quiz-option');
+      
+      // Disable all options
+      options.forEach(option => option.style.pointerEvents = 'none');
+      
+      if (selectedIndex === question.correct) {
+        options[selectedIndex].classList.add('correct');
+        quizScore++;
+        showMessage("🎉 Correct! " + question.explanation);
+      } else {
+        options[selectedIndex].classList.add('wrong');
+        options[question.correct].classList.add('correct');
+        showMessage("❌ " + question.explanation);
+      }
+      
+      currentQuizQuestion++;
+      document.getElementById('nextQuestionBtn').style.display = 'block';
+    }
+
+    function nextQuizQuestion() {
+      showQuizQuestion();
+    }
+
+    function showRandomFact() {
+      const fact = spaceFacts[Math.floor(Math.random() * spaceFacts.length)];
+      showMessage(fact);
+    }
+
+    // Animation controls
+    let currentSpeed = 'normal';
+    let isPaused = false;
+
+    function setSpeed(speed, btn) {
+      currentSpeed = speed; 
+      isPaused = false;
+      document.querySelectorAll('.control-button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      const orbits = document.querySelectorAll('.orbit');
+      const sun = document.querySelector('.sun');
+      const planets = document.querySelectorAll('.planet');
+      
+      // Resume animations
+      orbits.forEach(orbit => orbit.style.animationPlayState = 'running');
+      sun.style.animationPlayState = 'running';
+      planets.forEach(planet => planet.style.animationPlayState = 'running');
+      
+      // Set speeds
+      orbits.forEach(orbit => {
+        let origDuration = 8;
+        if (orbit.classList.contains('orbit-mercury')) origDuration = 8;
+        else if (orbit.classList.contains('orbit-venus')) origDuration = 12;
+        else if (orbit.classList.contains('orbit-earth')) origDuration = 16;
+        else if (orbit.classList.contains('orbit-mars')) origDuration = 24;
+        else if (orbit.classList.contains('orbit-jupiter')) origDuration = 40;
+        else if (orbit.classList.contains('orbit-saturn')) origDuration = 56;
+        else if (orbit.classList.contains('orbit-uranus')) origDuration = 72;
+        else if (orbit.classList.contains('orbit-neptune')) origDuration = 88;
+        
+        orbit.style.animationDuration = (speed === 'fast' ? (origDuration/4) : origDuration) + 's';
+      });
+    }
+
+    function pauseAnimation(btn) {
+      const orbits = document.querySelectorAll('.orbit');
+      const sun = document.querySelector('.sun');
+      const planets = document.querySelectorAll('.planet');
+      
+      if (isPaused) {
+        orbits.forEach(orbit => orbit.style.animationPlayState = 'running');
+        sun.style.animationPlayState = 'running';
+        planets.forEach(planet => planet.style.animationPlayState = 'running');
+        btn.innerHTML = '⏸️ Pause';
+        isPaused = false;
+      } else {
+        orbits.forEach(orbit => orbit.style.animationPlayState = 'paused');
+        sun.style.animationPlayState = 'paused';
+        planets.forEach(planet => planet.style.animationPlayState = 'paused');
+        btn.innerHTML = '▶️ Resume';
+        isPaused = true;
+      }
+      
+      document.querySelectorAll('.control-button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function goBack() { 
+      showMessage('🚀 Thanks for exploring space with NASA! Keep learning and dreaming big!');
+    }
+
+    // Enhanced timeline scroll animation
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    const observer = new IntersectionObserver(
+      entries => { 
+        entries.forEach(entry => { 
+          if (entry.isIntersecting && !entry.target.classList.contains('hidden')) {
+            entry.target.classList.add('active'); 
+          }
+        }); 
+      },
+      { threshold: 0.1 }
+    );
+
+    // Add CSS animation for messages
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes messageSlide {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Main initialization
+    document.addEventListener('DOMContentLoaded', function () {
+      createStars();
+      
+      // Welcome modal
+      document.getElementById('startJourney').addEventListener('click', function() {
+        document.getElementById('welcomeModal').style.opacity = '0';
+        setTimeout(() => {
+          document.getElementById('welcomeModal').style.display = 'none';
+        }, 500);
+        showMessage("🚀 Welcome aboard, Space Explorer! Click on planets to discover amazing facts!");
+      });
+
+      // Learning panel buttons
+      document.getElementById('aboutNasaBtn').addEventListener('click', function() {
+        document.getElementById('nasaInfoPanel').classList.toggle('show');
+      });
+
+      document.getElementById('quizBtn').addEventListener('click', startQuiz);
+      document.getElementById('factsBtn').addEventListener('click', showRandomFact);
+      
+      document.getElementById('missionsBtn').addEventListener('click', function() {
+        showMessage("🛰️ NASA currently has over 100 active missions exploring space! From Mars rovers to deep space telescopes, we're always discovering something new!");
+      });
+
+      // NASA info panel
+      document.getElementById('closePanel').addEventListener('click', function() {
+        document.getElementById('nasaInfoPanel').classList.remove('show');
+      });
+
+      // Quiz modal controls
+      document.getElementById('nextQuestionBtn').addEventListener('click', nextQuizQuestion);
+      document.getElementById('closeQuizBtn').addEventListener('click', function() {
+        document.getElementById('quizModal').style.display = 'none';
+      });
+
+      // Enhanced planet tooltips with discovery tracking
+      document.querySelectorAll('[data-info]').forEach(body => {
+        body.addEventListener('mouseenter', e => showTooltip(e, body.dataset.info));
+        body.addEventListener('mousemove', e => {
+          if (tooltip.classList.contains('show')) {
+            const tooltipRect = tooltip.getBoundingClientRect();
+            let left = e.clientX + 15;
+            let top = e.clientY + 15;
+            
+            if (left + 400 > window.innerWidth) left = e.clientX - 415;
+            if (top + 200 > window.innerHeight) top = e.clientY - 200;
+            
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+          }
+        });
+        body.addEventListener('mouseleave', hideTooltip);
+        body.addEventListener('click', e => {
+          discoverPlanet(body.dataset.info);
+          // Add a little bounce effect
+          body.style.transform = 'scale(1.5)';
+          setTimeout(() => {
+            body.style.transform = '';
+          }, 200);
+        });
+      });
+
+      // Solar system controls
+      document.getElementById('normalSpeedBtn').addEventListener('click', function () { 
+        setSpeed('normal', this); 
+      });
+      document.getElementById('fastSpeedBtn').addEventListener('click', function () { 
+        setSpeed('fast', this); 
+      });
+      document.getElementById('pauseBtn').addEventListener('click', function () { 
+        pauseAnimation(this); 
+      });
+      document.getElementById('backButton').addEventListener('click', function (e) { 
+        e.preventDefault(); 
+        goBack(); 
+      });
+
+      // Timeline filtering
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          filterTimeline(this.dataset.filter);
+        });
+      });
+
+      // Timeline scroll observation
+      timelineItems.forEach(item => observer.observe(item));
+
+      // Add some interactive elements periodically
+      setInterval(() => {
+        if (Math.random() < 0.3) { // 30% chance every 5 seconds
+          showRandomFact();
+        }
+      }, 15000);
+
+      // Add keyboard shortcuts
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'q' || e.key === 'Q') {
+          startQuiz();
+        } else if (e.key === 'f' || e.key === 'F') {
+          showRandomFact();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          document.getElementById('pauseBtn').click();
+        } else if (e.key === 'n' || e.key === 'N') {
+          document.getElementById('aboutNasaBtn').click();
+        }
+      });
+
+      // Show keyboard shortcuts hint
+      setTimeout(() => {
+        showMessage("💡 Pro tip: Press 'Q' for quiz, 'F' for facts, 'N' for NASA info, or Spacebar to pause!");
+      }, 10000);
+    });
+</script>
+</body>
+</html>

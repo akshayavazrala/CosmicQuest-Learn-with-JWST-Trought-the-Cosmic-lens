@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Coloring Game - Level 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #0c1445 0%, #1a237e 50%, #3f51b5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .title {
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            color: #b3e5fc;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .description {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1rem;
+            line-height: 1.4;
+            text-align: center;
+            border: 2px solid #ffd700;
+            font-weight: bold;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 3px solid #ffd700;
+            text-align: center;
+        }
+
+        canvas {
+            border: 2px solid #333;
+            border-radius: 10px;
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto;
+            background: #000;
+        }
+        
+        .word-game-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .word-game-container.hidden {
+            display: none;
+        }
+
+        #word-puzzle {
+            font-size: 2rem;
+            letter-spacing: 5px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        #word-input {
+            width: 80%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 2px solid #333;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        #check-btn {
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .toolbar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 3px solid #ffd700;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .color-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .color-btn {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #333;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-btn.active {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px #ffd700;
+        }
+
+        .color-btn.custom {
+            border-radius: 10px;
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            margin: 5px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn.clear {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+
+        .control-btn.new-star {
+            background: linear-gradient(45deg, #ffd700, #ffb300);
+            color: #333;
+        }
+        
+        .control-btn.reset-color {
+            background: linear-gradient(45deg, #8e44ad, #9b59b6);
+        }
+
+        .score-board {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .encouragement {
+            color: #4caf50;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .color-picker-label {
+            display: block;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .color-picker-input {
+            width: 100%;
+            height: 40px;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            canvas {
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .end-game-btn {
+    background: linear-gradient(45deg, #ff4757, #ff6b81);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    margin: 20px auto;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    display: block;
+}
+
+.end-game-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🌟 Space Coloring Adventure 🌟</h1>
+            <p class="subtitle">⭐ Color the Star!</p>
+        </div>
+
+        <div class="instructions">
+            <strong>🚀 Welcome, Young Astronaut!</strong><br>
+            For stars and planets, pick a color to fill them in! For planets, also try to guess their name by filling in the blanks.
+        </div>
+
+        <div class="description" id="objectDescription">
+            Stars are giant balls of hot gas that shine bright in space!
+        </div>
+
+        <div class="game-area">
+            <div class="canvas-container">
+                <canvas id="coloringCanvas" width="500" height="400"></canvas>
+                <div class="word-game-container hidden" id="wordGameContainer">
+                    <div id="word-puzzle"></div>
+                    <input type="text" id="word-input" placeholder="Type the name here">
+                    <button id="check-btn" onclick="checkAnswer()">Check</button>
+                    <div id="word-feedback" style="margin-top: 10px; font-weight: bold;"></div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <h3 style="text-align: center; margin-bottom: 15px; color: #333;">🎨 Colors</h3>
+                <div class="color-palette" id="colorPalette"></div>
+                
+                <div class="color-group">
+                    <label for="customColor" class="color-picker-label">Choose a custom color:</label>
+                    <input type="color" id="customColor" class="color-picker-input">
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn clear" onclick="clearCanvas()">🧽 Clear</button>
+                    <button class="control-btn reset-color" onclick="resetColor()">✨ Reset Color</button>
+                    <button class="control-btn new-star" onclick="generateNewObject()">🌟 Next Object</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="score-board">
+            <div class="score">Objects Completed: <span id="starsColored">0</span></div>
+            <div class="score">Total Score: <span id="totalScore">0</span></div>
+            <div class="encouragement" id="encouragement">Great job! Keep coloring! ✨</div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables
+        const canvas = document.getElementById('coloringCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentColor = '#ffd700';
+        let starsColored = 0;
+        let totalScore = 0;
+        let isPlanet = false;
+        let currentPlanetName = '';
+        let isObjectFilled = false;
+        let currentObjectPath = null;
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        let currentObject = null;
+        let planetImage = null;
+
+        // Colors for the palette
+        const colors = [
+            '#ffd700', '#ff69b4', '#00bfff', '#ff6347', '#32cd32', '#9370db',
+            '#ffa500', '#ff1493', '#00ced1', '#ff4500', '#adff2f', '#da70d6',
+            '#ffff00', '#ff20b2', '#1e90ff', '#ff0000', '#00ff00', '#8a2be2',
+            '#000000', '#ffffff', '#cccccc', '#7f00ff', '#4b0082', '#008080'
+        ];
+        
+        // Space objects with educational information
+        const celestialObjects = [
+            // Stars
+            { type: 'star', title: '⭐ Color the Star!', description: 'Stars are giant balls of hot gas that shine bright in space!', points: 5, innerRadius: 40, outerRadius: 80 },
+            { type: 'star', title: '✨ Color the Star!', description: 'Stars twinkle and give us light at night!', points: 6, innerRadius: 35, outerRadius: 75 },
+            { type: 'star', title: '🌟 Color the Star!', description: 'Our Sun is actually a star - the closest one to Earth!', points: 8, innerRadius: 45, outerRadius: 85 },
+            
+            // Planets with distinct visual features
+            { type: 'planet', title: '🪐 Meet Mercury!', description: 'Mercury is the smallest planet and closest to the Sun!', radius: 100, name: 'MERCURY', image: 'images/mercury.jpeg'},
+            { type: 'planet', title: '🪐 Meet Venus!', description: 'Venus is the hottest planet and shines bright in the sky!', radius: 100, name: 'VENUS', image: 'images/venus.jpeg' },
+            { type: 'planet', title: '🌍 Meet Earth!', description: 'Earth is our home planet with blue oceans and green land!', radius: 100, name: 'EARTH', image: 'images/earth.jpeg' },
+            { type: 'planet', title: '🔴 Meet Mars!', description: 'Mars is called the Red Planet because of its rusty color!', radius: 100, name: 'MARS', image: 'images/mars.jpeg' },
+            { type: 'planet', title: '🪐 Meet Jupiter!', description: 'Jupiter is the biggest planet with colorful stripes!', radius: 100, name: 'JUPITER', image: 'images/jupiter.jpeg' },
+            { type: 'planet', title: '🪐 Meet Saturn!', description: 'Saturn has beautiful rings made of ice and rocks!', radius: 100, name: 'SATURN', image: 'images/saturn.jpeg' },
+            { type: 'planet', title: '🪐 Meet Uranus!', description: 'Uranus is a blue-green planet that spins on its side!', radius: 100, name: 'URANUS', image: 'images/uranus.jpeg' },
+            { type: 'planet', title: '🪐 Meet Neptune!', description: 'Neptune is the farthest planet and has strong winds!', radius: 100, name: 'NEPTUNE', image: 'images/neptune.jpeg' }
+        ];
+
+        // Create animated background stars
+        function createBackgroundStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 8 + 4) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Create color palette
+        function createColorPalette() {
+            const palette = document.getElementById('colorPalette');
+            colors.forEach((color, index) => {
+                const colorBtn = document.createElement('div');
+                colorBtn.className = 'color-btn';
+                colorBtn.style.backgroundColor = color;
+                
+                if (index === 0) {
+                    colorBtn.classList.add('active');
+                }
+                
+                colorBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+                    document.getElementById('customColor').value = color;
+                    colorBtn.classList.add('active');
+                    currentColor = color;
+                });
+                
+                palette.appendChild(colorBtn);
+            });
+        }
+        
+        // Custom color picker functionality
+        document.getElementById('customColor').addEventListener('input', (e) => {
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+            currentColor = e.target.value;
+        });
+
+        // Object data
+        let currentObjectIndex = 0;
+        
+        // Create star path
+        function createStarPath(points, innerRadius, outerRadius) {
+            const path = new Path2D();
+            
+            for (let i = 0; i < points * 2; i++) {
+                const angle = (i * Math.PI) / points;
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const x = centerX + Math.cos(angle - Math.PI / 2) * radius;
+                const y = centerY + Math.sin(angle - Math.PI / 2) * radius;
+                
+                if (i === 0) {
+                    path.moveTo(x, y);
+                } else {
+                    path.lineTo(x, y);
+                }
+            }
+            
+            path.closePath();
+            return path;
+        }
+
+        // Draw star
+        function drawStar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 4;
+            ctx.stroke(currentObjectPath);
+
+            if (isObjectFilled) {
+                ctx.fillStyle = currentColor;
+                ctx.fill(currentObjectPath);
+            }
+        }
+
+        // Draw a planet image and allow for coloring
+        function drawPlanetImage() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (!planetImage.complete) {
+                planetImage.onload = () => drawPlanetImage();
+                return;
+            }
+
+            const scale = Math.min(canvas.width / planetImage.width, canvas.height / planetImage.height);
+            const w = planetImage.width * scale * 0.8;
+            const h = planetImage.height * scale * 0.8;
+            const x = (canvas.width - w) / 2;
+            const y = (canvas.height - h) / 2;
+            
+            ctx.drawImage(planetImage, x, y, w, h);
+            
+            if (isObjectFilled) {
+                ctx.globalCompositeOperation = 'source-atop';
+                ctx.fillStyle = currentColor;
+                ctx.fillRect(x, y, w, h);
+                ctx.globalCompositeOperation = 'source-over';
+            }
+        }
+
+        // Generate a new space object
+        function generateNewObject() {
+            currentObject = celestialObjects[currentObjectIndex];
+            isPlanet = currentObject.type === 'planet';
+            isObjectFilled = false;
+            
+            const wordGameContainer = document.getElementById('wordGameContainer');
+            if (isPlanet) {
+                wordGameContainer.classList.remove('hidden');
+                setupWordGame(currentObject.name);
+            } else {
+                wordGameContainer.classList.add('hidden');
+            }
+            
+            document.querySelector('.subtitle').textContent = currentObject.title;
+            document.getElementById('objectDescription').textContent = currentObject.description;
+            
+            if (currentObject.type === 'star') {
+                canvas.style.cursor = 'crosshair';
+                currentObjectPath = createStarPath(currentObject.points, currentObject.innerRadius, currentObject.outerRadius);
+                drawStar();
+            } else if (currentObject.type === 'planet') {
+                canvas.style.cursor = 'crosshair';
+                planetImage = new Image();
+                planetImage.src = currentObject.image;
+                planetImage.onload = () => drawPlanetImage();
+            }
+            
+            currentObjectIndex = (currentObjectIndex + 1) % celestialObjects.length;
+        }
+
+        // Set up the word game
+        function setupWordGame(planetName) {
+            currentPlanetName = planetName;
+            const puzzleDiv = document.getElementById('word-puzzle');
+            const inputField = document.getElementById('word-input');
+            const feedbackDiv = document.getElementById('word-feedback');
+            
+            const scrambledName = scrambleWord(planetName);
+            puzzleDiv.textContent = scrambledName;
+            inputField.value = '';
+            feedbackDiv.textContent = '';
+        }
+
+        function scrambleWord(word) {
+            const letters = word.split('');
+            const blankedLetters = letters.map((letter, index) => {
+                if (index === 0 || index === letters.length - 1 || Math.random() < 0.3) {
+                    return letter;
+                }
+                return '_';
+            });
+            return blankedLetters.join(' ');
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('word-input').value.toUpperCase();
+            const feedbackDiv = document.getElementById('word-feedback');
+            
+            if (input === currentPlanetName) {
+                feedbackDiv.textContent = 'Correct! You got it!';
+                feedbackDiv.style.color = '#4caf50';
+                isObjectFilled = true;
+                if (currentObject.type === 'star') {
+                    drawStar();
+                } else {
+                    drawPlanetImage();
+                }
+                updateScore();
+            } else {
+                feedbackDiv.textContent = "Oops, that's not quite right. Try again!";
+                feedbackDiv.style.color = '#f44336';
+            }
+        }
+        
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            fillObjectAtPoint(x, y);
+        });
+        
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            fillObjectAtPoint(x, y);
+        });
+
+        function fillObjectAtPoint(x, y) {
+            if (isObjectFilled) return;
+
+            const currentObj = celestialObjects[(currentObjectIndex - 1 + celestialObjects.length) % celestialObjects.length];
+            
+            let isInside = false;
+            
+            if (currentObj.type === 'star') {
+                isInside = currentObjectPath && ctx.isPointInPath(currentObjectPath, x, y);
+            } else {
+                const distance = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
+                const radius = currentObj.radius;
+                isInside = distance <= radius;
+            }
+            
+            if (isInside) {
+                isObjectFilled = true;
+                
+                if (currentObj.type === 'star') {
+                    drawStar();
+                } else {
+                    drawPlanetImage();
+                }
+                
+                updateScore();
+                
+                setTimeout(() => {
+                    const messages = {
+                        star: ["🌟 Beautiful star! 🌟", "⭐ Amazing star! ⭐", "✨ Perfect star! ✨"],
+                        planet: ["🪐 Beautiful planet! 🪐", "🌟 Amazing planet! 🌟", "✨ Perfect planet! ✨"]
+                    };
+                    
+                    const typeMessages = messages[isPlanet ? 'planet' : 'star'];
+                    const randomMessage = typeMessages[Math.floor(Math.random() * typeMessages.length)];
+                    alert(randomMessage + " Click 'Next Object' for another one!");
+                }, 500);
+            }
+        }
+
+        function clearCanvas() {
+            generateNewObject();
+        }
+        
+        function resetColor() {
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.color-btn').classList.add('active');
+            currentColor = '#ffd700';
+            document.getElementById('customColor').value = '#ffd700';
+            
+            isObjectFilled = false;
+            if (currentObject.type === 'star') {
+                drawStar();
+            } else {
+                drawPlanetImage();
+            }
+        }
+
+        function updateScore() {
+    starsColored++;
+    
+    // Calculate score based on object type
+    let pointsEarned = 0;
+    if (currentObject.type === 'star') {
+        pointsEarned = currentObject.points;
+    } else {
+        pointsEarned = 10; // Fixed points for planets
+    }
+    
+    totalScore += pointsEarned;
+    
+    document.getElementById('starsColored').textContent = starsColored;
+    document.getElementById('totalScore').textContent = totalScore;
+    
+    const encouragements = [
+        "Amazing work! ✨", "You're a space artist! 🌟", "Beautiful colors! 🎨",
+        "Keep going, astronaut! 🚀", "Fantastic job! ⭐", "You're doing great! 🌈",
+        "Stellar work! 💫", "Wonderful coloring! 🎪"
+    ];
+    
+    document.getElementById('encouragement').textContent = 
+        encouragements[Math.floor(Math.random() * encouragements.length)];
+}
+
+        // Initialize the game
+        createBackgroundStars();
+        createColorPalette();
+        generateNewObject();
+
+        // Listen for parent window messages
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'gameComplete') {
+                // Calculate score based on objects colored
+                const score = Math.min(100, Math.floor(starsColored * 10));
+                
+                // Send score back to parent
+                window.parent.postMessage({
+                    type: 'gameComplete',
+                    score: score
+                }, '*');
+            }
+        });
+
+        // Send score when user closes the game
+        window.addEventListener('beforeunload', function() {
+            const score = Math.min(100, Math.floor(starsColored * 10));
+            window.parent.postMessage({
+                type: 'gameComplete',
+                score: score
+            }, '*');
+        });
+
+        function endGame() {
+    // Calculate final score (objects colored * 10, max 100)
+    const finalScore = Math.min(100, Math.floor(starsColored * 10));
+    
+    // Send score back to parent
+    window.parent.postMessage({
+        type: 'gameComplete',
+        score: finalScore,
+        details: {
+            objectsColored: starsColored,
+            totalPossible: 100
+        }
+    }, '*');
+    
+    alert(`Game Over! Your final score is ${finalScore}/100. Well done!`);
+}
+    </script>
+</body>
+</html>

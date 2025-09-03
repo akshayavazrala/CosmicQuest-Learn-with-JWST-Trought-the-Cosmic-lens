@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Odyssey: A JWST Adventure 🔭✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(to right, #000428 0%, #004e92 100%);
+            border: 3px solid #4a90ff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(74, 144, 255, 0.3);
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+                radial-gradient(2px 2px at 160px 30px, #fff, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: twinkle 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .telescope {
+            position: absolute;
+            left: 50px;
+            width: 80px;
+            height: 40px;
+            transition: top 0.1s linear;
+            z-index: 10;
+        }
+
+        .telescope::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #2c3e50 0%, #34495e 30%, #95a5a6 60%, #ecf0f1 100%);
+            clip-path: polygon(0% 30%, 60% 0%, 100% 20%, 100% 80%, 60% 100%, 0% 70%);
+            box-shadow: 0 0 20px rgba(236, 240, 241, 0.6);
+        }
+
+        .telescope::after {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 25px;
+            height: 12px;
+            background: linear-gradient(90deg, transparent, #3498db, #2980b9, #1abc9c);
+            border-radius: 0 50% 50% 0;
+            animation: thruster 0.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes thruster {
+            0% { transform: translateY(-50%) scaleX(0.8); }
+            100% { transform: translateY(-50%) scaleX(1.2); }
+        }
+
+        .obstacle {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 1.2);
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+            padding: 5px;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
+        }
+
+        .obstacle.atmosphere {
+            background: radial-gradient(circle at 30% 30%, #e74c3c, #c0392b, #922b21);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(231, 76, 60, 0.5);
+            border-radius: 50%;
+        }
+
+        .obstacle.dust {
+            background: radial-gradient(circle at 30% 30%, #f39c12, #e67e22, #d35400);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(243, 156, 18, 0.5);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+        }
+
+        .obstacle.light-pollution {
+            background: radial-gradient(circle at 30% 30%, #9b59b6, #8e44ad, #6c3483);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(155, 89, 182, 0.5);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        .obstacle.space-debris {
+            background: radial-gradient(circle at 30% 30%, #586c7c, #465564, #2c3e50);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(88, 108, 124, 0.5);
+            clip-path: polygon(0% 25%, 100% 25%, 75% 75%, 25% 75%);
+        }
+
+        .obstacle.cosmic-rays {
+            background: radial-gradient(circle at 30% 30%, #3498db, #2980b9, #2c3e50);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(52, 152, 219, 0.5);
+            clip-path: polygon(50% 0%, 60% 30%, 100% 30%, 70% 60%, 80% 100%, 50% 80%, 20% 100%, 30% 60%, 0% 30%, 40% 30%);
+            animation-duration: 2s;
+        }
+
+        .obstacle.micrometeoroid {
+            background: radial-gradient(circle at 30% 30%, #4dd2ff, #0088cc, #004d80);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(77, 210, 255, 0.5);
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        }
+
+        .obstacle.orbital-junk {
+            background: radial-gradient(circle at 30% 30%, #9933ff, #6600cc, #330066);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(153, 51, 255, 0.5);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+        }
+
+        .obstacle.solar-wind {
+            background: radial-gradient(circle at 30% 30%, #ffff00, #ffcc00, #b38600);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 255, 0, 0.5);
+            clip-path: polygon(50% 0%, 75% 25%, 75% 50%, 100% 50%, 75% 75%, 75% 100%, 50% 75%, 25% 100%, 25% 75%, 0% 50%, 25% 50%, 25% 25%);
+        }
+
+        .ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            z-index: 100;
+        }
+        
+        .ui.top-right {
+            top: 20px;
+            right: 20px;
+            left: auto;
+            text-align: right;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #4a90ff;
+        }
+
+        .game-over, .victory, .fact-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 18px;
+            border: 3px solid #4a90ff;
+            display: none;
+            z-index: 1000;
+            max-width: 500px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .game-over {
+            border-color: #ff4757;
+        }
+
+        .victory {
+            border-color: #00ff88;
+        }
+
+        .fact-card {
+            border-color: #f39c12;
+        }
+
+        .difficulty-select {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 18px;
+            border: 3px solid #4a90ff;
+            z-index: 1000;
+            max-width: 500px;
+            font-family: 'Poppins', sans-serif;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            display: block;
+        }
+
+        .difficulty-select h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5em;
+            color: #fff;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .difficulty-select p {
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4a90ff, #357abd);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1em;
+            border-radius: 10px;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(74, 144, 255, 0.7);
+        }
+
+        .btn.easy { background: linear-gradient(45deg, #2ecc71, #27ae60); }
+        .btn.easy:hover { box-shadow: 0 0 20px rgba(46, 204, 113, 0.7); }
+        .btn.medium { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .btn.medium:hover { box-shadow: 0 0 20px rgba(243, 156, 18, 0.7); }
+        .btn.hard { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .btn.hard:hover { box-shadow: 0 0 20px rgba(231, 76, 60, 0.7); }
+
+        .jwst-image {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 0 20px rgba(74, 144, 255, 0.5);
+        }
+
+        .end-game-btn {
+    background: linear-gradient(45deg, #ff4757, #ff6b81);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1em;
+    border-radius: 10px;
+    margin: 10px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.end-game-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 107, 129, 0.7);
+}
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="stars"></div>
+
+        <div class="ui">
+            <div>Score: <span id="score">0</span></div>
+        </div>
+        
+        <div class="ui top-right">
+    <div>Score: <span id="score">0</span></div>
+    <div>Avoided: <span id="avoided">0</span>/<span id="required">30</span></div>
+    <div>Total Score: <span id="totalScore">0</span></div>
+</div>
+
+        <div class="telescope" id="telescope"></div>
+
+        <div class="instructions">
+            Guide JWST through space! Use ↑ ↓ Arrow Keys or Click to avoid obstacles! 🔭✨
+        </div>
+
+        <div class="difficulty-select" id="difficultySelect">
+            <h2>Cosmic Odyssey<br>A JWST Adventure</h2>
+            <p>Help the James Webb Space Telescope reach its destination!</p>
+            <p>Choose your difficulty level:</p>
+            <button class="btn easy" onclick="startGame('easy')">Easy</button>
+            <button class="btn medium" onclick="startGame('medium')">Medium</button>
+            <button class="btn hard" onclick="startGame('hard')">Hard</button>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>Mission Failed! 💥</h2>
+            <p>JWST hit an obstacle!</p>
+            <p>Your score: <span id="finalScore">0</span></p>
+            <button class="btn" onclick="showFactFromCrash()">Continue</button>
+            <button class="end-game-btn" onclick="endGame()">End Game</button>
+        </div>
+
+        <div class="fact-card" id="factCard">
+            <h3 id="factTitle">Did You Know?</h3>
+            <p id="factText"></p>
+            <button class="btn" onclick="showDifficultySelect()">New Mission</button>
+            <button class="end-game-btn" onclick="endGame()">End Game</button>
+        </div>
+
+        <div class="victory" id="victory">
+            <h2>Mission Accomplished! 🎉</h2>
+            <p>JWST successfully reached its destination!</p>
+            <p>Your score: <span id="victoryScore">0</span></p>
+            <div style="width: 300px; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; margin: 20px auto; display: flex; align-items: center; justify-content: center; font-size: 48px;">🌌✨</div>
+            <p id="imageDescription">Amazing! This represents the beautiful deep space images JWST captures. It can see the farthest galaxies and discover new worlds!</p>
+            <button class="btn" onclick="showDifficultySelect()">New Mission</button>
+            <button class="end-game-btn" onclick="endGame()">End Game</button>
+        </div>
+    </div>
+
+    <script>
+        let lastCrashedObstacleType = null;
+        let totalScore = 0;
+        
+        class JWSTGame {
+            constructor(difficulty = 'easy') {
+                this.telescope = document.getElementById('telescope');
+                this.gameContainer = document.getElementById('gameContainer');
+                this.scoreEl = document.getElementById('score');
+                this.avoidedEl = document.getElementById('avoided');
+                this.requiredEl = document.getElementById('required');
+                this.gameOver = document.getElementById('gameOver');
+                this.victory = document.getElementById('victory');
+                this.factCard = document.getElementById('factCard');
+                this.totalScoreEl = document.getElementById('totalScore');
+this.finalScoreEl = document.getElementById('finalScore');
+this.victoryScoreEl = document.getElementById('victoryScore');
+                
+                this.difficulty = difficulty;
+                this.telescopeY = 280;
+                this.score = 0;
+                this.obstaclesAvoided = 0;
+                this.gameRunning = true;
+                this.obstacles = [];
+                this.lastObstacleTime = 0;
+                this.lastObstacleType = '';
+                this.keys = {
+                    up: false,
+                    down: false
+                };
+                
+                this.setupDifficulty();
+                this.init();
+            }
+
+            setupDifficulty() {
+                const settings = {
+                    easy: {
+                        requiredObstacles: 20,
+                        interval: [2500, 3500],
+                        speed: [1, 2],
+                        obstacleTypes: ['atmosphere', 'dust', 'micrometeoroid', 'solar-wind']
+                    },
+                    medium: {
+                        requiredObstacles: 30,
+                        interval: [1800, 2800],
+                        speed: [1.5, 3],
+                        obstacleTypes: ['atmosphere', 'dust', 'space-debris', 'micrometeoroid', 'orbital-junk', 'solar-wind']
+                    },
+                    hard: {
+                        requiredObstacles: 40,
+                        interval: [1000, 2000],
+                        speed: [2, 4],
+                        obstacleTypes: ['atmosphere', 'dust', 'light-pollution', 'space-debris', 'cosmic-rays', 'micrometeoroid', 'orbital-junk', 'solar-wind']
+                    }
+                };
+                
+                this.settings = settings[this.difficulty];
+                this.requiredObstacles = this.settings.requiredObstacles;
+                
+                this.requiredEl.textContent = this.requiredObstacles;
+            }
+
+            init() {
+                this.telescope.style.top = this.telescopeY + 'px';
+                this.gameContainer.addEventListener('click', (e) => this.moveTelescopeClick(e));
+                
+                document.addEventListener('keydown', (e) => this.handleKeyDown(e));
+                document.addEventListener('keyup', (e) => this.handleKeyUp(e));
+                
+                this.gameLoop();
+            }
+
+            handleKeyDown(e) {
+                if (!this.gameRunning) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        this.keys.up = true;
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        this.keys.down = true;
+                        break;
+                }
+            }
+            
+            handleKeyUp(e) {
+                if (!this.gameRunning) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        this.keys.up = false;
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        this.keys.down = false;
+                        break;
+                }
+            }
+
+            moveTelescopeClick(e) {
+                if (!this.gameRunning) return;
+                const rect = this.gameContainer.getBoundingClientRect();
+                const clickY = e.clientY - rect.top;
+                
+                const currentY = parseInt(this.telescope.style.top) + 20;
+                
+                if (clickY < currentY) {
+                    this.telescopeY -= 50;
+                } else {
+                    this.telescopeY += 50;
+                }
+                
+                this.telescopeY = Math.max(0, Math.min(this.gameContainer.clientHeight - 40, this.telescopeY));
+                this.telescope.style.top = this.telescopeY + 'px';
+            }
+            
+            gameLoop() {
+                if (!this.gameRunning) {
+                    return;
+                }
+
+                if (this.keys.up) {
+                    this.telescopeY -= 4;
+                }
+                if (this.keys.down) {
+                    this.telescopeY += 4;
+                }
+                
+                this.telescopeY = Math.max(0, Math.min(this.gameContainer.clientHeight - 40, this.telescopeY));
+                this.telescope.style.top = this.telescopeY + 'px';
+
+                const minInterval = this.settings.interval[0];
+                const maxInterval = this.settings.interval[1];
+                const currentInterval = minInterval + Math.random() * (maxInterval - minInterval);
+
+                if (Date.now() - this.lastObstacleTime > currentInterval) {
+                    this.spawnObstacle();
+                    this.lastObstacleTime = Date.now();
+                }
+
+                this.updateObstacles();
+
+                requestAnimationFrame(this.gameLoop.bind(this));
+            }
+            
+            spawnObstacle() {
+                if (!this.gameRunning) return;
+                
+                const obstacle = document.createElement('div');
+                const availableTypes = this.settings.obstacleTypes.filter(type => type !== this.lastObstacleType);
+                const type = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+                
+                obstacle.className = `obstacle ${type}`;
+                this.lastObstacleType = type;
+                
+                const size = 80 + Math.random() * 40;
+                obstacle.style.width = size + 'px';
+                obstacle.style.height = size + 'px';
+                
+                const labels = {
+                    'atmosphere': 'ATMO<br>SPHERE',
+                    'dust': 'COSMIC<br>DUST',
+                    'light-pollution': 'LIGHT<br>POLLUT.',
+                    'space-debris': 'SPACE<br>DEBRIS',
+                    'cosmic-rays': 'COSMIC<br>RAYS',
+                    'micrometeoroid': 'MICRO<br>METEOR.',
+                    'orbital-junk': 'ORBITAL<br>JUNK',
+                    'solar-wind': 'SOLAR<br>WIND'
+                };
+                obstacle.innerHTML = labels[type];
+                
+                const minY = 20;
+                const maxY = this.gameContainer.clientHeight - size - 20;
+                obstacle.style.top = (minY + Math.random() * (maxY - minY)) + 'px';
+                obstacle.style.right = '-80px';
+                
+                this.gameContainer.appendChild(obstacle);
+                
+                const minSpeed = this.settings.speed[0];
+                const maxSpeed = this.settings.speed[1];
+
+                this.obstacles.push({
+                    element: obstacle,
+                    x: this.gameContainer.clientWidth + 80,
+                    y: parseInt(obstacle.style.top),
+                    size: size,
+                    type: type,
+                    speed: minSpeed + Math.random() * (maxSpeed - minSpeed)
+                });
+            }
+            
+            updateObstacles() {
+                this.obstacles = this.obstacles.filter(obstacle => {
+                    obstacle.x -= obstacle.speed;
+                    obstacle.element.style.right = (800 - obstacle.x) + 'px';
+                    totalScore += 10;  // Add this line
+                    
+                    const telescopeBounds = {
+                        x: 50,
+                        y: this.telescopeY,
+                        width: 80,
+                        height: 40
+                    };
+                    
+                    const obstacleBounds = {
+                        x: obstacle.x - (800 - this.gameContainer.clientWidth),
+                        y: obstacle.y,
+                        width: obstacle.size,
+                        height: obstacle.size
+                    };
+                    
+                    if (this.checkCollision(telescopeBounds, obstacleBounds)) {
+                        this.endGame(false, obstacle.type);
+                        return false;
+                    }
+                    
+                    if (obstacle.x < -100) {
+                        obstacle.element.remove();
+                        this.score += 10;
+                        this.obstaclesAvoided++;
+                        this.updateUI();
+                        
+                        if (this.obstaclesAvoided >= this.requiredObstacles) {
+                            this.endGame(true);
+                        }
+                        return false;
+                    }
+                    
+                    return true;
+                });
+            }
+            
+            checkCollision(rect1, rect2) {
+                const padding = 20;
+                return rect1.x < rect2.x + rect2.width - padding &&
+                       rect1.x + rect1.width - padding > rect2.x &&
+                       rect1.y < rect2.y + rect2.height - padding &&
+                       rect1.y + rect1.height - padding > rect2.y;
+            }
+            
+            updateUI() {
+                this.scoreEl.textContent = this.score;
+                this.avoidedEl.textContent = this.obstaclesAvoided;
+            }
+            
+            cleanupObstacles() {
+                this.obstacles.forEach(obstacle => {
+                    obstacle.element.remove();
+                });
+                this.obstacles = [];
+            }
+            
+            showFact(type) {
+                const facts = {
+                    'atmosphere': {
+                        title: "Earth's Atmosphere 🌍",
+                        text: "The atmosphere blurs and blocks light, making it hard to see far-away stars. That's why JWST had to travel 1 million miles away!"
+                    },
+                    'dust': {
+                        title: "Cosmic Dust 🌌",
+                        text: "Cosmic dust can block visible light, but JWST can see through it using its super sensitive infrared cameras, like having x-ray vision!"
+                    },
+                    'light-pollution': {
+                        title: "Light Pollution 💡",
+                        text: "Light from cities and even the sun can outshine faint stars. JWST is far from Earth so it can get clear, dark views of the universe."
+                    },
+                    'space-debris': {
+                        title: "Space Debris 🛰️",
+                        text: "Even a tiny piece of space junk can be a problem! They travel so fast that they can cause damage to the telescope's mirror or instruments."
+                    },
+                    'cosmic-rays': {
+                        title: "Cosmic Rays ⚡",
+                        text: "Cosmic rays are tiny, high-energy particles. They can interfere with the telescope's electronics, which is why JWST has special shields to protect its sensors."
+                    },
+                    'micrometeoroid': {
+                        title: "Micrometeoroids ✨",
+                        text: "These are tiny space rocks, often no bigger than a grain of sand. They are a constant danger and can create tiny holes in the telescope's mirror!"
+                    },
+                    'orbital-junk': {
+                        title: "Orbital Junk 🗑️",
+                        text: "Old satellite parts and rocket pieces circle Earth at incredible speeds. This 'junk' is a big risk to new missions and telescopes like JWST."
+                    },
+                    'solar-wind': {
+                        title: "Solar Wind ☀️",
+                        text: "Solar wind is a stream of charged particles from the sun. It can interfere with the telescope's electronics and thermal control systems."
+                    }
+                };
+                
+                const fact = facts[type];
+                document.getElementById('factTitle').textContent = fact.title;
+                document.getElementById('factText').textContent = fact.text;
+                this.factCard.style.display = 'block';
+            }
+            
+            endGame(victory, obstacleType = null) {
+                this.gameRunning = false;
+                this.cleanupObstacles();
+                
+                if (victory) {
+                    this.victory.style.display = 'block';
+                } else {
+                    lastCrashedObstacleType = obstacleType;
+                    this.gameOver.style.display = 'block';
+                }
+            }
+        }
+        
+        let game;
+        
+        function startGame(difficulty) {
+            document.getElementById('difficultySelect').style.display = 'none';
+            game = new JWSTGame(difficulty);
+        }
+
+        function showFactFromCrash() {
+            document.getElementById('gameOver').style.display = 'none';
+            if (lastCrashedObstacleType && game) {
+                game.showFact(lastCrashedObstacleType);
+            }
+        }
+        
+        function showDifficultySelect() {
+            if (game) {
+                game.obstacles.forEach(obstacle => {
+                    obstacle.element.remove();
+                });
+            }
+            
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('victory').style.display = 'none';
+            document.getElementById('factCard').style.display = 'none';
+            document.getElementById('difficultySelect').style.display = 'block';
+        }
+
+        window.onload = function() {
+            document.getElementById('difficultySelect').style.display = 'block';
+        };
+    </script>
+</body>
+</html>

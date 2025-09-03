@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer Academy - Gaming Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+   <style>
+        :root {
+            --primary-dark: #0a0a2e;
+            --primary-blue: #16213e;
+            --accent-blue: #0f3460;
+            --bright-blue: #00d4ff;
+            --gold: #ffd700;
+            --white: #ffffff;
+            --silver: #c0c0c0;
+            --success: #00ff88;
+            --warning: #ff6b35;
+            --danger: #ff4757;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 50%, var(--accent-blue) 100%);
+            min-height: 100vh;
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: var(--white);
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            border: 2px solid var(--glass-border);
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--bright-blue), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: var(--silver);
+            font-weight: 300;
+        }
+
+        .user-section {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 2px solid var(--glass-border);
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-input {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            padding: 15px 20px;
+            border: 2px solid var(--bright-blue);
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--white);
+            font-size: 1.1rem;
+            font-family: 'Poppins', sans-serif;
+            min-width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-field::placeholder {
+            color: var(--silver);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--bright-blue), #0099cc);
+            color: var(--white);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, var(--success), #00cc66);
+            color: var(--white);
+        }
+
+        .user-welcome {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--bright-blue);
+        }
+
+        .user-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--silver);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .class-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            border: 2px solid var(--glass-border);
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .class-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--bright-blue), transparent);
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .class-card:hover::before {
+            opacity: 0.3;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .class-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--bright-blue);
+            box-shadow: 0 20px 50px rgba(0, 212, 255, 0.3);
+        }
+
+        .class-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.5));
+        }
+
+        .class-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--bright-blue);
+        }
+
+        .class-description {
+            color: var(--silver);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .class-progress {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--bright-blue), var(--success));
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--silver);
+        }
+
+        .level-selection {
+            display: none;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            border: 2px solid var(--glass-border);
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .level-header {
+            margin-bottom: 40px;
+        }
+
+        .level-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--bright-blue);
+            margin-bottom: 15px;
+        }
+
+        .level-subtitle {
+            font-size: 1.2rem;
+            color: var(--silver);
+            margin-bottom: 30px;
+        }
+
+        .rules-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: left;
+            border: 1px solid var(--glass-border);
+        }
+
+        .rules-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--silver);
+            font-size: 1.1rem;
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .rules-list li:before {
+            content: "🚀";
+            position: absolute;
+            left: 0;
+            top: 10px;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .level-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .level-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .level-card.completed {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 0, 0, 0.4));
+        }
+
+        .level-card.unlocked {
+            border-color: var(--bright-blue);
+        }
+
+        .level-card:not(.locked):hover {
+            transform: translateY(-5px);
+            border-color: var(--gold);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .level-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--bright-blue);
+            margin-bottom: 10px;
+        }
+
+        .level-card.completed .level-number {
+            color: var(--success);
+        }
+
+        .level-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .level-description {
+            color: var(--silver);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .level-score {
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .back-btn {
+            background: linear-gradient(45deg, var(--warning), #ff8c42);
+            margin-right: 15px;
+        }
+
+        .game-frame {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            background: var(--primary-dark);
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-header {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--bright-blue);
+        }
+
+        .game-iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: var(--primary-dark);
+        }
+
+        .leaderboard {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 2px solid var(--glass-border);
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .leaderboard-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--gold);
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .leaderboard-table th {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--bright-blue);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .rank-gold { color: var(--gold); }
+        .rank-silver { color: var(--silver); }
+        .rank-bronze { color: #cd7f32; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 2px solid var(--glass-border);
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .class-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .level-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-input {
+                flex-direction: column;
+            }
+            
+            .input-field {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .game-header {
+                padding: 10px 20px;
+            }
+
+            .game-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-rocket {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 8s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateX(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(100vw) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .username-modal {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .username-modal-content {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 2px solid var(--glass-border);
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .username-modal h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--bright-blue);
+            margin-bottom: 20px;
+        }
+
+        .username-modal p {
+            color: var(--silver);
+            margin-bottom: 30px;
+        }
+
+        .game-completion-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="floating-elements" id="floatingElements"></div>
+
+    <!-- Username Modal -->
+    <div class="username-modal" id="usernameModal">
+        <div class="username-modal-content">
+            <h2>Welcome to Space Explorer Academy!</h2>
+            <p>Enter your explorer name to begin your journey through the cosmos.</p>
+            <div class="user-input">
+                <input type="text" class="input-field" id="usernameInput" placeholder="Enter Your Explorer Name">
+                <button class="btn btn-primary" onclick="setUsername()">Start Journey</button>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.9rem;">Your progress will be saved locally</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">SPACE EXPLORER ACADEMY</div>
+            <div class="subtitle">Educational Gaming Dashboard</div>
+        </div>
+
+        <!-- User Section -->
+        <div class="user-section" id="userWelcome" style="display: none;">
+            <div class="user-welcome">Welcome back, Space Explorer <span id="currentUser"></span>!</div>
+            <div class="user-stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalScore">0</div>
+                    <div class="stat-label">Total Score</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="levelsCompleted">0</div>
+                    <div class="stat-label">Levels Completed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="badgesEarned">0</div>
+                    <div class="stat-label">Badges Earned</div>
+                </div>
+            </div>
+            <button class="btn btn-warning" onclick="changeUser()" style="margin-top: 20px;">Change Explorer</button>
+        </div>
+
+        <!-- Class Selection -->
+        <div class="class-grid" id="classGrid">
+            <div class="class-card" onclick="selectClass('1-2')">
+                <div class="class-icon">🌟</div>
+                <div class="class-title">Classes 1-2</div>
+                <div class="class-description">Begin your space journey with colorful stars and simple rockets!</div>
+                <div class="class-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" id="progress-1-2"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text-1-2">0/3 Levels Completed</div>
+                </div>
+            </div>
+
+            <div class="class-card" onclick="selectClass('3-5')">
+                <div class="class-icon">🚀</div>
+                <div class="class-title">Classes 3-5</div>
+                <div class="class-description">Explore rocket assembly and space missions with guided challenges!</div>
+                <div class="class-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" id="progress-3-5"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text-3-5">0/3 Levels Completed</div>
+                </div>
+            </div>
+
+            <div class="class-card" onclick="selectClass('6-8')">
+                <div class="class-icon">🔭</div>
+                <div class="class-title">Classes 6-8</div>
+                <div class="class-description">Advanced telescope navigation and cosmic obstacle courses!</div>
+                <div class="class-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" id="progress-6-8"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text-6-8">0/3 Levels Completed</div>
+                </div>
+            </div>
+
+            <div class="class-card" onclick="selectClass('9-10')">
+                <div class="class-icon">🌌</div>
+                <div class="class-title">Classes 9-10</div>
+                <div class="class-description">Master complex space physics and interstellar navigation!</div>
+                <div class="class-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%" id="progress-9-10"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text-9-10">0/3 Levels Completed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Selection -->
+        <div class="level-selection" id="levelSelection">
+            <div class="level-header">
+                <div class="level-title" id="levelSelectionTitle">Classes 1-2 Adventures</div>
+                <div class="level-subtitle">Complete levels in order to unlock the next challenge!</div>
+            </div>
+
+            <div class="rules-section">
+                <div class="rules-title">🎮 Mission Rules</div>
+                <ul class="rules-list">
+                    <li>Each level must be completed with a minimum score to unlock the next</li>
+                    <li>Earn stars based on your performance: ⭐ (50+), ⭐⭐ (75+), ⭐⭐⭐ (90+)</li>
+                    <li>Collect badges for special achievements</li>
+                    <li>Your progress is automatically saved</li>
+                    <li>Challenge friends on the leaderboard!</li>
+                </ul>
+            </div>
+
+            <div class="level-grid" id="levelGrid">
+                <!-- Level cards will be generated here -->
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn back-btn" onclick="showClassSelection()">Back to Classes</button>
+                <button class="btn btn-primary" onclick="showLeaderboard()">View Leaderboard</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard (Only shown on main page) -->
+        <div class="leaderboard" id="leaderboard">
+            <div class="leaderboard-title" id="leaderboardTitle">🏆 Space Explorer Leaderboard</div>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Explorer Name</th>
+                        <th>Total Score</th>
+                        <th>Levels</th>
+                        <th>Badges</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Leaderboard data will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Game Frame (Full Screen) -->
+    <div class="game-frame" id="gameFrame">
+        <div class="game-container">
+            <div class="game-header">
+                <div class="game-title" id="gameTitle">Space Explorer Game</div>
+                <button class="btn btn-warning" onclick="exitGame()" style="padding: 10px 20px;">Exit Game</button>
+            </div>
+            <iframe id="gameIframe" class="game-iframe"></iframe>
+        </div>
+    </div>
+
+    <!-- Achievement Modal -->
+    <div class="modal" id="achievementModal">
+        <div class="modal-content">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">🎉 Achievement Unlocked!</h2>
+            <div id="achievementContent"></div>
+            <div class="game-completion-buttons">
+                <button class="btn btn-success" onclick="closeModal()">Continue Journey</button>
+                <button class="btn btn-primary" onclick="showLeaderboardAfterGame()">View Leaderboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const gameConfig = {
+            '1-2': [
+                {
+                    id: 1,
+                    name: 'Space Coloring',
+                    description: 'Color beautiful stars and planets while learning about space!',
+                    minScore: 50,
+                    file: 'one_level_one.html'
+                },
+                {
+                    id: 2,
+                    name: 'Rocket Assembly',
+                    description: 'Build historical rockets and learn about space exploration!',
+                    minScore: 60,
+                    file: 'one_level_two.html'
+                },
+                {
+                    id: 3,
+                    name: 'JWST Adventure',
+                    description: 'Guide the James Webb Space Telescope through cosmic challenges!',
+                    minScore: 70,
+                    file: 'one_level_three.html'
+                }
+            ],
+            '3-5': [
+                {
+                    id: 1,
+                    name: 'Space Memory Adventure',
+                    description: 'All three levels of memory challenges in one adventure!',
+                    minScore: 60,
+                    file: 'two_level_one.html'
+                }
+            ],
+            '6-8': [
+                {
+                    id: 1,
+                    name: 'Planetary Systems',
+                    description: 'Explore complex planetary systems and their characteristics!',
+                    minScore: 70,
+                    file: 'three_level_one.html'
+                },
+                {
+                    id: 2,
+                    name: 'Mission Planning',
+                    description: 'Plan and execute complex space missions!',
+                    minScore: 80,
+                    file: 'three_level_two.html'
+                },
+                {
+                    id: 3,
+                    name: 'Deep Space Navigation',
+                    description: 'Navigate through the challenges of deep space exploration!',
+                    minScore: 90,
+                    file: 'three_level_three.html'
+                }
+            ],
+            '9-10': [
+                {
+                    id: 1,
+                    name: 'Astrophysics Challenge',
+                    description: 'Apply advanced physics concepts in space scenarios!',
+                    minScore: 80,
+                    file: 'four_level_one.html'
+                },
+                {
+                    id: 2,
+                    name: 'Space Engineering',
+                    description: 'Design sophisticated spacecraft for complex missions!',
+                    minScore: 90,
+                    file: 'four_level_two.html'
+                },
+                {
+                    id: 3,
+                    name: 'Interstellar Journey',
+                    description: 'Master the ultimate challenge of interstellar travel!',
+                    minScore: 100,
+                    file: 'four_level_three.html'
+                }
+            ]
+        };
+
+        // Game State Management
+        let currentUser = null;
+        let currentClass = null;
+        let gameData = {};
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            createFloatingElements();
+            // Always show username modal on page load
+            showUsernameModal();
+            updateLeaderboard();
+        });
+
+        // Always show username modal
+        function showUsernameModal() {
+            document.getElementById('usernameModal').style.display = 'flex';
+            document.getElementById('userWelcome').style.display = 'none';
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('usernameInput').focus();
+        }
+
+        // Create animated background stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 3 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Create floating space elements
+        function createFloatingElements() {
+            const container = document.getElementById('floatingElements');
+            const elements = ['🚀', '🛸', '⭐', '🌟', '🌙'];
+            
+            setInterval(() => {
+                if (Math.random() < 0.3) {
+                    const element = document.createElement('div');
+                    element.className = 'floating-rocket';
+                    element.textContent = elements[Math.floor(Math.random() * elements.length)];
+                    element.style.top = Math.random() * 80 + 10 + '%';
+                    element.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                    container.appendChild(element);
+                    
+                    setTimeout(() => {
+                        if (element.parentNode) {
+                            element.parentNode.removeChild(element);
+                        }
+                    }, 13000);
+                }
+            }, 3000);
+        }
+
+        // User Management
+        function setUsername() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (!username) {
+                showNotification('Please enter your explorer name!', 'warning');
+                return;
+            }
+            
+            if (username.length < 2) {
+                showNotification('Explorer name must be at least 2 characters long!', 'warning');
+                return;
+            }
+            
+            currentUser = username;
+            
+            // Load or create user data
+            const savedData = localStorage.getItem(`spaceExplorer_${currentUser}`);
+            if (savedData) {
+                gameData[currentUser] = JSON.parse(savedData);
+                showNotification(`Welcome back, ${currentUser}!`, 'success');
+            } else {
+                // Create new user data
+                gameData[currentUser] = {
+                    username: currentUser,
+                    totalScore: 0,
+                    levelsCompleted: 0,
+                    badgesEarned: 0,
+                    classProgress: {
+                        '1-2': { completed: [], scores: {} },
+                        '3-5': { completed: [], scores: {} },
+                        '6-8': { completed: [], scores: {} },
+                        '9-10': { completed: [], scores: {} }
+                    }
+                };
+                localStorage.setItem(`spaceExplorer_${currentUser}`, JSON.stringify(gameData[currentUser]));
+                showNotification(`Welcome to Space Explorer Academy, ${currentUser}!`, 'success');
+            }
+            
+            showUserWelcome();
+            updateUserStats();
+            updateClassProgress();
+            document.getElementById('usernameModal').style.display = 'none';
+        }
+
+        function changeUser() {
+            // Save current user data if exists
+            if (currentUser && gameData[currentUser]) {
+                localStorage.setItem(`spaceExplorer_${currentUser}`, JSON.stringify(gameData[currentUser]));
+            }
+            
+            currentUser = null;
+            showUsernameModal();
+            showClassSelection();
+        }
+
+        function showUserWelcome() {
+            document.getElementById('userWelcome').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser;
+        }
+
+        function updateUserStats() {
+            if (!currentUser || !gameData[currentUser]) return;
+            
+            const userData = gameData[currentUser];
+            document.getElementById('totalScore').textContent = userData.totalScore;
+            document.getElementById('levelsCompleted').textContent = userData.levelsCompleted;
+            document.getElementById('badgesEarned').textContent = userData.badgesEarned;
+        }
+
+        // Class Selection
+        function selectClass(classId) {
+            if (!currentUser) {
+                showNotification('Please enter your explorer name first!', 'warning');
+                showUsernameModal();
+                return;
+            }
+            
+            currentClass = classId;
+            showLevelSelection(classId);
+        }
+
+        function showClassSelection() {
+            document.getElementById('classGrid').style.display = 'grid';
+            document.getElementById('levelSelection').style.display = 'none';
+            document.getElementById('gameFrame').style.display = 'none';
+            document.getElementById('leaderboard').style.display = 'block';
+            currentClass = null;
+        }
+
+        function updateClassProgress() {
+            if (!currentUser || !gameData[currentUser]) return;
+            
+            const userData = gameData[currentUser];
+            
+            Object.keys(gameConfig).forEach(classId => {
+                const completed = userData.classProgress[classId].completed.length;
+                const total = gameConfig[classId].length;
+                const percentage = (completed / total) * 100;
+                
+                const progressBar = document.getElementById(`progress-${classId}`);
+                const progressText = document.getElementById(`progress-text-${classId}`);
+                
+                if (progressBar && progressText) {
+                    progressBar.style.width = percentage + '%';
+                    progressText.textContent = `${completed}/${total} Levels Completed`;
+                }
+            });
+        }
+
+        // Level Selection
+        function showLevelSelection(classId) {
+            document.getElementById('classGrid').style.display = 'none';
+            document.getElementById('levelSelection').style.display = 'block';
+            document.getElementById('leaderboard').style.display = 'none';
+            
+            const classNames = {
+                '1-2': 'Classes 1-2 Adventures',
+                '3-5': 'Classes 3-5 Missions',
+                '6-8': 'Classes 6-8 Expeditions',
+                '9-10': 'Classes 9-10 Mastery'
+            };
+            
+            document.getElementById('levelSelectionTitle').textContent = classNames[classId];
+            generateLevelCards(classId);
+        }
+
+        function generateLevelCards(classId) {
+            const levelGrid = document.getElementById('levelGrid');
+            const levels = gameConfig[classId];
+            const userData = gameData[currentUser];
+            const classProgress = userData.classProgress[classId];
+            
+            levelGrid.innerHTML = '';
+            
+            levels.forEach((level, index) => {
+                const isCompleted = classProgress.completed.includes(level.id);
+                const isUnlocked = index === 0 || classProgress.completed.includes(levels[index - 1].id);
+                const userScore = classProgress.scores[level.id] || 0;
+                
+                const levelCard = document.createElement('div');
+                levelCard.className = `level-card ${isCompleted ? 'completed' : (isUnlocked ? 'unlocked' : 'locked')}`;
+                
+                const stars = getStarRating(userScore);
+                
+                levelCard.innerHTML = `
+                    <div class="level-number">${level.id}</div>
+                    <div class="level-name">${level.name}</div>
+                    <div class="level-description">${level.description}</div>
+                    <div class="level-score">
+                        <div class="score-label">Best Score</div>
+                        <div class="score-value">${userScore}</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">${stars}</div>
+                    <div style="color: var(--gold); font-size: 0.9rem;">Min Score: ${level.minScore}</div>
+                `;
+                
+                if (isUnlocked) {
+                    levelCard.addEventListener('click', () => startLevel(classId, level));
+                }
+                
+                levelGrid.appendChild(levelCard);
+            });
+        }
+
+        function getStarRating(score) {
+            if (score >= 90) return '⭐⭐⭐';
+            if (score >= 75) return '⭐⭐';
+            if (score >= 50) return '⭐';
+            return '';
+        }
+
+        // Game Management
+        function startLevel(classId, level) {
+            document.getElementById('levelSelection').style.display = 'none';
+            document.getElementById('gameFrame').style.display = 'block';
+            document.getElementById('gameTitle').textContent = `${level.name} - ${classId.toUpperCase()}`;
+            
+            // Load the game file
+            const iframe = document.getElementById('gameIframe');
+            iframe.src = level.file;
+            
+            // Store current level info for game completion
+            window.currentGameInfo = { classId, level };
+        }
+
+        // Listen for messages from game iframes
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'gameComplete') {
+                const { classId, level } = window.currentGameInfo || {};
+                if (classId && level) {
+                    handleGameComplete(classId, level, event.data.score || event.data.totalScore || 0);
+                }
+            }
+        });
+
+        function handleGameComplete(classId, level, score) {
+            if (!currentUser || !gameData[currentUser]) {
+                showNotification('User data not found!', 'error');
+                return;
+            }
+
+            const userData = gameData[currentUser];
+            const classProgress = userData.classProgress[classId];
+            
+            // Update score if it's better than previous
+            const previousScore = classProgress.scores[level.id] || 0;
+            if (score > previousScore) {
+                classProgress.scores[level.id] = score;
+                
+                // Update total score
+                userData.totalScore = Math.max(userData.totalScore, userData.totalScore - previousScore + score);
+                if (previousScore === 0) {
+                    userData.totalScore += score;
+                }
+            }
+            
+            // Mark level as completed if score meets minimum requirement
+            if (score >= level.minScore && !classProgress.completed.includes(level.id)) {
+                classProgress.completed.push(level.id);
+                userData.levelsCompleted++;
+                
+                // Award badges for milestones
+                if (userData.levelsCompleted % 3 === 0) {
+                    userData.badgesEarned++;
+                }
+            }
+            
+            // Save updated data
+            localStorage.setItem(`spaceExplorer_${currentUser}`, JSON.stringify(userData));
+            gameData[currentUser] = userData;
+            
+            // Update UI
+            updateUserStats();
+            updateClassProgress();
+            updateLeaderboard();
+            
+            // Show completion message
+            showGameCompletionModal(level, score, score >= level.minScore);
+        }
+
+        function showGameCompletionModal(level, score, passed) {
+            const modal = document.getElementById('achievementModal');
+            const content = document.getElementById('achievementContent');
+            
+            const stars = getStarRating(score);
+            const passedText = passed ? 'Level Completed!' : 'Keep Trying!';
+            const passedColor = passed ? 'var(--success)' : 'var(--warning)';
+            
+            content.innerHTML = `
+                <div style="font-size: 1.5rem; margin-bottom: 20px; color: ${passedColor};">
+                    ${passedText}
+                </div>
+                <div style="font-size: 1.2rem; margin-bottom: 15px;">
+                    ${level.name}
+                </div>
+                <div style="font-size: 2rem; margin-bottom: 15px;">
+                    Score: ${score}
+                </div>
+                <div style="font-size: 1.5rem; margin-bottom: 20px;">
+                    ${stars}
+                </div>
+                ${passed ? 
+                    '<div style="color: var(--success);">Great job! Continue your space journey!</div>' : 
+                    `<div style="color: var(--warning);">Need ${level.minScore}+ to unlock next level</div>`
+                }
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function exitGame() {
+            document.getElementById('gameFrame').style.display = 'none';
+            if (currentClass) {
+                showLevelSelection(currentClass);
+            } else {
+                showClassSelection();
+            }
+            document.getElementById('gameIframe').src = '';
+        }
+
+        function closeModal() {
+            document.getElementById('achievementModal').style.display = 'none';
+        }
+
+        function showLeaderboardAfterGame() {
+            closeModal();
+            exitGame();
+            showLeaderboard();
+        }
+
+        // Leaderboard
+        function showLeaderboard() {
+            document.getElementById('classGrid').style.display = 'none';
+            document.getElementById('levelSelection').style.display = 'none';
+            document.getElementById('leaderboard').style.display = 'block';
+            
+            // Update leaderboard title based on current class
+            const leaderboardTitle = document.getElementById('leaderboardTitle');
+            if (currentClass) {
+                const classNames = {
+                    '1-2': 'Classes 1-2 Leaderboard',
+                    '3-5': 'Classes 3-5 Leaderboard',
+                    '6-8': 'Classes 6-8 Leaderboard',
+                    '9-10': 'Classes 9-10 Leaderboard'
+                };
+                leaderboardTitle.textContent = `🏆 ${classNames[currentClass]}`;
+                updateClassLeaderboard(currentClass);
+            } else {
+                leaderboardTitle.textContent = '🏆 Overall Space Explorer Leaderboard';
+                updateOverallLeaderboard();
+            }
+        }
+
+        function updateLeaderboard() {
+            if (document.getElementById('leaderboard').style.display !== 'none') {
+                if (currentClass) {
+                    updateClassLeaderboard(currentClass);
+                } else {
+                    updateOverallLeaderboard();
+                }
+            }
+        }
+
+        function updateOverallLeaderboard() {
+            const leaderboardBody = document.getElementById('leaderboardBody');
+            leaderboardBody.innerHTML = '';
+            
+            // Get all saved users
+            const users = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('spaceExplorer_')) {
+                    try {
+                        const userData = JSON.parse(localStorage.getItem(key));
+                        if (userData && userData.username) {
+                            users.push(userData);
+                        }
+                    } catch (e) {
+                        console.error('Error parsing user data:', e);
+                    }
+                }
+            }
+            
+            // Sort by total score
+            users.sort((a, b) => b.totalScore - a.totalScore);
+            
+            // Display top 10 users
+            users.slice(0, 10).forEach((user, index) => {
+                const row = document.createElement('tr');
+                const rankClass = index === 0 ? 'rank-gold' : index === 1 ? 'rank-silver' : index === 2 ? 'rank-bronze' : '';
+                
+                // Highlight current user
+                if (user.username === currentUser) {
+                    row.style.background = 'rgba(0, 212, 255, 0.1)';
+                }
+                
+                row.innerHTML = `
+                    <td class="${rankClass}">#${index + 1}</td>
+                    <td>${user.username}</td>
+                    <td>${user.totalScore}</td>
+                    <td>${user.levelsCompleted}</td>
+                    <td>${user.badgesEarned}</td>
+                `;
+                
+                leaderboardBody.appendChild(row);
+            });
+            
+            if (users.length === 0) {
+                leaderboardBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--silver);">No explorers yet. Be the first!</td></tr>';
+            }
+        }
+
+        function updateClassLeaderboard(classId) {
+            const leaderboardBody = document.getElementById('leaderboardBody');
+            leaderboardBody.innerHTML = '';
+            
+            // Get all saved users and calculate class-specific scores
+            const users = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('spaceExplorer_')) {
+                    try {
+                        const userData = JSON.parse(localStorage.getItem(key));
+                        if (userData && userData.username && userData.classProgress[classId]) {
+                            const classProgress = userData.classProgress[classId];
+                            const classScore = Object.values(classProgress.scores).reduce((sum, score) => sum + score, 0);
+                            const classLevels = classProgress.completed.length;
+                            
+                            if (classScore > 0 || classLevels > 0) {
+                                users.push({
+                                    username: userData.username,
+                                    classScore: classScore,
+                                    classLevels: classLevels,
+                                    badges: userData.badgesEarned
+                                });
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error parsing user data:', e);
+                    }
+                }
+            }
+            
+            // Sort by class-specific score
+            users.sort((a, b) => b.classScore - a.classScore);
+            
+            // Display top 10 users
+            users.slice(0, 10).forEach((user, index) => {
+                const row = document.createElement('tr');
+                const rankClass = index === 0 ? 'rank-gold' : index === 1 ? 'rank-silver' : index === 2 ? 'rank-bronze' : '';
+                
+                // Highlight current user
+                if (user.username === currentUser) {
+                    row.style.background = 'rgba(0, 212, 255, 0.1)';
+                }
+                
+                row.innerHTML = `
+                    <td class="${rankClass}">#${index + 1}</td>
+                    <td>${user.username}</td>
+                    <td>${user.classScore}</td>
+                    <td>${user.classLevels}</td>
+                    <td>${user.badges}</td>
+                `;
+                
+                leaderboardBody.appendChild(row);
+            });
+            
+            if (users.length === 0) {
+                leaderboardBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--silver);">No explorers in this class yet. Be the first!</td></tr>';
+            }
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--success)' : type === 'warning' ? 'var(--warning)' : 'var(--bright-blue)'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                z-index: 10000;
+                font-weight: 600;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS animations for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Adjust game frame if needed
+            const gameFrame = document.getElementById('gameFrame');
+            if (gameFrame.style.display !== 'none') {
+                // Trigger resize in iframe if needed
+                const iframe = document.getElementById('gameIframe');
+                if (iframe.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: 'resize' }, '*');
+                }
+            }
+        });
+
+        // Prevent right-click context menu on games
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.tagName === 'IFRAME') {
+                e.preventDefault();
+            }
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // ESC to exit game
+            if (e.key === 'Escape' && document.getElementById('gameFrame').style.display !== 'none') {
+                exitGame();
+            }
+            
+            // Enter to submit username
+            if (e.key === 'Enter' && document.getElementById('usernameModal').style.display === 'flex') {
+                setUsername();
+            }
+        });
+    </script>
+</body>
+</html>
